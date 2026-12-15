@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
 import { CategoryIcon } from "../../app/CategoryIcon";
 import { t } from "../../content/i18n";
@@ -86,7 +87,7 @@ export function ServicesPage() {
               <div className="subcategory-visual-grid">
                 {relatedServices
                   .filter((service) => !normalizedQuery || service.name.toLowerCase().includes(normalizedQuery))
-                  .slice(0, 6)
+                  .slice(0, 12)
                   .map((service) => {
                     return (
                       <article className="subcategory-card subcategory-card-plain" key={service.id}>
@@ -97,12 +98,25 @@ export function ServicesPage() {
                             </span>
                             <div className="service-card-header" style={{ flex: 1, minWidth: 0 }}>
                               <strong>{service.marketing_title || service.name}</strong>
-                              <span className="status-chip status-chip-muted">{locale === "en-CA" ? "Ready to quote" : "Pret a recevoir des offres"}</span>
+                              <span className="status-chip status-chip-muted">
+                                {service.pricing_mode === "fixed"
+                                  ? (locale === "en-CA" ? "Fixed price" : "Prix fixe")
+                                  : (locale === "en-CA" ? "Ready to quote" : "Pret a recevoir des offres")}
+                              </span>
                             </div>
                           </div>
                           <p>{service.description || t(locale, "adaptedServices")}</p>
                           <div className="chip-row">
-                            <span className="status-chip">{service.price_label || t(locale, "adaptedServices")}</span>
+                            <span className="status-chip">
+                              {service.pricing_mode === "fixed" && service.from_price_cents != null
+                                ? `${locale === "en-CA" ? "From" : "A partir de"} ${(service.from_price_cents / 100).toFixed(0)} $`
+                                : service.price_label || t(locale, "adaptedServices")}
+                            </span>
+                            {service.pricing_mode === "fixed" && Number(service.items_count ?? 0) > 0 ? (
+                              <Link className="primary-button compact-button" to={`/${locale}/reserver/${service.slug}`}>
+                                {locale === "en-CA" ? "Book" : "Reserver"}
+                              </Link>
+                            ) : null}
                           </div>
                         </div>
                       </article>

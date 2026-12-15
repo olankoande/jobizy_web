@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
 import { CategoryIcon } from "../../app/CategoryIcon";
-import { getMatchingRequests } from "../../lib/api";
+import { declareAvailableForOrder, getMatchingRequests } from "../../lib/api";
 import type { MatchingRequest } from "../../types";
 import { EmptyState, StatCard } from "../shared/Shared";
 import { Modal } from "../../components/Modal";
@@ -36,6 +36,21 @@ export function ProviderRequestsPage() {
   const [quoteForm, setQuoteForm] = useState<QuoteForm>(emptyForm());
   const [quoteSubmitting, setQuoteSubmitting] = useState(false);
   const [quoteError, setQuoteError] = useState("");
+  const [availableBusyId, setAvailableBusyId] = useState<string | null>(null);
+
+  async function handleAvailable(requestId: string) {
+    if (!session) return;
+    setAvailableBusyId(requestId);
+    setError("");
+    try {
+      await declareAvailableForOrder(session, locale, requestId);
+      await load();
+    } catch (err: any) {
+      setError(err?.message ?? (locale === "en-CA" ? "Could not confirm availability." : "Impossible de confirmer votre disponibilite."));
+    } finally {
+      setAvailableBusyId(null);
+    }
+  }
 
   const load = useCallback(async () => {
     if (!session) return;
@@ -70,6 +85,10 @@ export function ProviderRequestsPage() {
   const currentPlan = subscriptions[0]?.plan_name ?? subscriptions[0]?.plan_code ?? (locale === "en-CA" ? "Free" : "Gratuit");
 
   function formatBudget(req: MatchingRequest) {
+    if (req.pricing_mode === "fixed" && req.provider_payout_cents != null) {
+      const amount = new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD" }).format(req.provider_payout_cents / 100);
+      return locale === "en-CA" ? `You receive ${amount}` : `Vous recevez ${amount}`;
+    }
     if (req.budget_min_cents == null && req.budget_max_cents == null) {
       return locale === "en-CA" ? "To discuss" : "A discuter";
     }
@@ -226,7 +245,7 @@ export function ProviderRequestsPage() {
                     </div>
                     <span className={req.already_quoted ? "status-chip" : "status-chip status-chip-success"}>
                       {req.already_quoted
-                        ? (locale === "en-CA" ? "Quoted" : "Repondue")
+                        ? (req.pricing_mode === "fixed" ? (locale === "en-CA" ? "Available" : "Disponible") : (locale === "en-CA" ? "Quoted" : "Repondue"))
                         : (({ high: locale === "en-CA" ? "Urgent" : "Urgent", low: "Flexible", standard: "Standard", normal: "Standard" } as Record<string, string>)[req.urgency] ?? req.urgency)}
                     </span>
                   </div>
@@ -241,6 +260,17 @@ export function ProviderRequestsPage() {
                     <span>{formatBudget(req)}</span>
                   </div>
 
+                  {req.pricing_mode === "fixed" && req.items && req.items.length > 0 ? (
+                    <ul className="fixed-order-lines">
+                      {req.items.map((item, index) => (
+                        <li key={`${req.id}-${index}`}>
+                          <span>{item.quantity} × {item.name}</span>
+                          <small>{item.unit_label}</small>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+
                   <div className="cta-row">
                     {req.already_quoted ? (
                       <button
@@ -249,6 +279,15 @@ export function ProviderRequestsPage() {
                         type="button"
                       >
                         {locale === "en-CA" ? "View my offer" : "Voir mon offre"}
+                      </button>
+                    ) : req.pricing_mode === "fixed" ? (
+                      <button
+                        className="primary-button"
+                        disabled={availableBusyId === req.id}
+                        onClick={() => void handleAvailable(req.id)}
+                        type="button"
+                      >
+                        {availableBusyId === req.id ? "..." : (locale === "en-CA" ? "I'm available" : "Je suis disponible")}
                       </button>
                     ) : (
                       <button

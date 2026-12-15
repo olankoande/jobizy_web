@@ -62,6 +62,106 @@ export type Service = {
   image_url?: string | null;
   marketing_title?: string | null;
   price_label?: string | null;
+  pricing_mode?: "quote" | "fixed" | null;
+  pricing_note?: string | null;
+  from_price_cents?: number | null;
+  items_count?: number | null;
+};
+
+export type ServiceItem = {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  image_url?: string | null;
+  unit_label: string;
+  unit_price_cents: number;
+  min_quantity: number;
+  max_quantity?: number | null;
+  quantity_step: number;
+};
+
+export type FixedServiceCatalog = {
+  service: {
+    id: string;
+    name: string;
+    slug: string;
+    description?: string | null;
+    image_url?: string | null;
+    category_id: string;
+    category_name?: string | null;
+    category_icon?: string | null;
+    pricing_mode: "quote" | "fixed";
+    pricing_note?: string | null;
+    urgent_allowed: boolean;
+    requires_license: boolean;
+  };
+  items: ServiceItem[];
+  settings: {
+    fixed_orders_enabled: boolean;
+    client_service_fee_bps: number;
+    urgent_surcharge_bps: number;
+    travel_base_fee_cents: number;
+    travel_included_km: number;
+    selection_window_hours: number;
+    stripe_tax_enabled: boolean;
+  };
+};
+
+export type OrderLine = {
+  service_item_id: string;
+  name: string;
+  unit_label: string;
+  unit_price_cents: number;
+  quantity: number;
+  line_total_cents: number;
+  image_url?: string | null;
+};
+
+export type OrderPreview = {
+  service_id: string;
+  service_name: string;
+  currency: string;
+  lines: OrderLine[];
+  subtotal_cents: number;
+  urgent_surcharge_cents: number;
+  travel_fee_cents: number;
+  client_service_fee_cents: number;
+  discount_cents: number;
+  tax_cents: number;
+  taxes_calculated_at_checkout: boolean;
+  total_cents: number;
+  urgent: boolean;
+  client_service_fee_bps: number;
+  urgent_surcharge_bps: number;
+};
+
+export type OrderDetail = {
+  id: string;
+  title: string;
+  status: string;
+  pricing_mode: string;
+  service_name: string;
+  zone_name: string;
+  desired_date?: string | null;
+  items: Array<{ id: string; name: string; unit_label: string; unit_price_cents: number; quantity: number; line_total_cents: number; image_url?: string | null }>;
+  address_line?: string | null;
+  postal_code?: string | null;
+  subtotal_cents?: number | null;
+  urgent_surcharge_cents?: number | null;
+  travel_fee_cents?: number | null;
+  client_service_fee_cents?: number | null;
+  tax_cents?: number | null;
+  total_cents?: number | null;
+  provider_payout_cents?: number | null;
+};
+
+export type PayoutStatus = {
+  connected: boolean;
+  details_submitted: boolean;
+  payouts_enabled: boolean;
+  pending_payout_cents: number;
+  transferred_payout_cents: number;
 };
 
 export type Zone = {
@@ -170,6 +270,10 @@ export type MatchingRequest = {
   already_quoted: boolean;
   updated_at: string;
   created_at: string;
+  pricing_mode?: "quote" | "fixed" | null;
+  provider_payout_cents?: number | null;
+  selection_deadline_at?: string | null;
+  items?: Array<{ name: string; unit_label: string; quantity: number }>;
 };
 
 export type PublicationPreview = {

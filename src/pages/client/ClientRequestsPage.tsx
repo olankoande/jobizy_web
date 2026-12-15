@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
 import { AppIcon } from "../../app/AppIcon";
 import { CategoryIcon } from "../../app/CategoryIcon";
-import { ApiResponseError, confirmPublicationPayment, getQuotes, rejectQuote, updateRequest } from "../../lib/api";
+import { ApiResponseError, confirmOrderPayment, confirmPublicationPayment, getQuotes, rejectQuote, resumeOrderCheckout, updateRequest } from "../../lib/api";
 import type { Quote } from "../../types";
 import { SectionIntro } from "../shared/Shared";
 import { Modal } from "../../components/Modal";
@@ -131,6 +131,7 @@ const STATUS_LABELS: Record<string, { fr: string; en: string; tone: string }> = 
   expired: { fr: "Expirée", en: "Expired", tone: "status-chip-expired" },
   closed: { fr: "Fermée", en: "Closed", tone: "status-chip-closed" },
   cancelled: { fr: "Annulée", en: "Cancelled", tone: "status-chip-cancelled" },
+  payment_pending: { fr: "Paiement en attente", en: "Payment pending", tone: "status-chip-draft" },
 };
 
 export function ClientRequestsPage() {
@@ -329,6 +330,49 @@ export function ClientRequestsPage() {
       void tryConfirm();
     }
   }, []);
+  // Retour de Stripe après une réservation à prix fixe.
+  const [orderNotice] = useState<"success" | "cancelled" | null>(() => {
+    const param = searchParams.get("order_payment");
+    return param === "success" ? "success" : param === "cancelled" ? "cancelled" : null;
+  });
+  const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!orderNotice) return;
+    const returnedRequestId = searchParams.get("request_id");
+    searchParams.delete("order_payment");
+    searchParams.delete("request_id");
+    setSearchParams(searchParams, { replace: true });
+    if (orderNotice !== "success" || !returnedRequestId || !session) return;
+    let attempts = 0;
+    async function tryConfirm() {
+      try {
+        await confirmOrderPayment(session!, locale, returnedRequestId!);
+        await refresh();
+      } catch (err) {
+        const transient = err instanceof ApiResponseError && (err.httpStatus === 402 || err.httpStatus >= 500);
+        if (transient && attempts < 4) {
+          attempts += 1;
+          setTimeout(() => void tryConfirm(), 2000);
+        } else {
+          await refresh();
+        }
+      }
+    }
+    void tryConfirm();
+  }, []);
+
+  async function handlePayOrder(requestId: string) {
+    if (!session) return;
+    setPayingOrderId(requestId);
+    try {
+      const { checkout_url } = await resumeOrderCheckout(session, locale, requestId);
+      window.location.href = checkout_url;
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : "Paiement impossible.");
+      setPayingOrderId(null);
+    }
+  }
+
   const [currentStep, setCurrentStep] = useState<RequestStep>("service");
   const [draft, setDraft] = useState<RequestDraft>(() =>
     normalizeDraft(window.localStorage.getItem(`${REQUEST_DRAFT_STORAGE_KEY}_${locale}`)),
@@ -502,6 +546,25 @@ export function ClientRequestsPage() {
         </section>
       )}
 
+      {orderNotice === "success" && (
+        <section className="panel panel-clean">
+          <p className="notice notice-success">
+            {locale === "en-CA"
+              ? "Payment received. Available providers will respond and you will choose one."
+              : "Paiement reçu. Les prestataires disponibles vont se manifester et vous choisirez celui qui vous convient."}
+          </p>
+        </section>
+      )}
+      {orderNotice === "cancelled" && (
+        <section className="panel panel-clean">
+          <p className="notice notice-error">
+            {locale === "en-CA"
+              ? "Payment cancelled. Your booking is waiting for payment."
+              : "Paiement annulé. Votre réservation attend son paiement."}
+          </p>
+        </section>
+      )}
+
       {/* ── Request list with inline offer expansion ── */}
       {view === "list" && (
         <section className="panel panel-clean">
@@ -529,7 +592,10 @@ export function ClientRequestsPage() {
                 const budgetMin = req.budget_min_cents;
                 const budgetMax = req.budget_max_cents;
                 const fmt = new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
-                const budgetLabel = budgetMin != null && budgetMax != null
+                const isFixedOrder = reqAny.pricing_mode === "fixed";
+                const budgetLabel = isFixedOrder && reqAny.total_cents != null
+                  ? `${locale === "en-CA" ? "Fixed price" : "Prix fixe"} · ${new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD" }).format(Number(reqAny.total_cents) / 100)}`
+                  : budgetMin != null && budgetMax != null
                   ? `${fmt.format(budgetMin / 100)} – ${fmt.format(budgetMax / 100)}`
                   : budgetMax != null ? `≤ ${fmt.format(budgetMax / 100)}`
                   : budgetMin != null ? `≥ ${fmt.format(budgetMin / 100)}`
@@ -602,9 +668,11 @@ export function ClientRequestsPage() {
                               {locale === "en-CA" ? "Draft — publish when ready" : "Brouillon — publiez quand vous êtes prêt"}
                             </span>
                             <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+                              {!isFixedOrder && (
                               <button className="ghost-button compact-button" onClick={() => handleEditDraft(req)} type="button">
                                 {locale === "en-CA" ? "Edit" : "Modifier"}
                               </button>
+                              )}
                               <button
                                 className="ghost-button compact-button"
                                 disabled={deletingId === req.id}
@@ -626,6 +694,34 @@ export function ClientRequestsPage() {
                           </div>
                         )}
 
+                        {/* COMMANDE À PRIX FIXE — paiement en attente */}
+                        {req.status === "payment_pending" && (
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", flexWrap: "wrap" }}>
+                            <span style={{ fontSize: "0.78rem", color: "#9ca3af" }}>
+                              {locale === "en-CA" ? "Booking saved — payment required" : "Réservation enregistrée — paiement requis"}
+                            </span>
+                            <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+                              <button
+                                className="ghost-button compact-button"
+                                disabled={cancellingId === req.id}
+                                onClick={() => void handleCancelRequest(req.id)}
+                                type="button"
+                                style={{ color: "#dc2626", borderColor: "#fca5a5" }}
+                              >
+                                {cancellingId === req.id ? "..." : (locale === "en-CA" ? "Cancel" : "Annuler")}
+                              </button>
+                              <button
+                                className="primary-button compact-button"
+                                disabled={payingOrderId === req.id}
+                                onClick={() => void handlePayOrder(req.id)}
+                                type="button"
+                              >
+                                {payingOrderId === req.id ? "..." : (locale === "en-CA" ? "Pay →" : "Payer →")}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
                         {/* PUBLIÉE — aucune offre */}
                         {req.status === "published" && offersCount === 0 && (
                           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", flexWrap: "wrap" }}>
@@ -634,9 +730,11 @@ export function ClientRequestsPage() {
                               {locale === "en-CA" ? "Awaiting responses from providers" : "En attente de réponses des prestataires"}
                             </span>
                             <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+                              {!isFixedOrder && (
                               <button className="ghost-button compact-button" onClick={() => handleEditDraft(req)} type="button">
                                 {locale === "en-CA" ? "Edit" : "Modifier"}
                               </button>
+                              )}
                               <button
                                 className="ghost-button compact-button"
                                 disabled={cancellingId === req.id}
@@ -664,9 +762,11 @@ export function ClientRequestsPage() {
                               </span>
                             </div>
                             <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+                              {!isFixedOrder && (
                               <button className="ghost-button compact-button" onClick={() => handleEditDraft(req)} type="button">
                                 {locale === "en-CA" ? "Edit" : "Modifier"}
                               </button>
+                              )}
                               <button
                                 className="ghost-button compact-button"
                                 disabled={cancellingId === req.id}

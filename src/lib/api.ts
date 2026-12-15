@@ -30,6 +30,10 @@ import type {
   Dispute,
   DisputeMessage,
   ProviderAnalytics,
+  FixedServiceCatalog,
+  OrderDetail,
+  OrderPreview,
+  PayoutStatus,
 } from "../types";
 
 export class ApiResponseError extends Error {
@@ -703,4 +707,65 @@ export async function validateReferralCode(locale: Locale, code: string) {
     `/referrals/validate/${encodeURIComponent(code.toUpperCase().trim())}`,
     { locale },
   ).then((r) => r.data);
+}
+
+// ── Services à prix fixe ────────────────────────────────────────────────────
+
+export async function getFixedServiceCatalog(locale: Locale, serviceIdOrSlug: string) {
+  return apiRequest<FixedServiceCatalog>(`/services/${encodeURIComponent(serviceIdOrSlug)}/items`, { locale }).then((response) => response.data);
+}
+
+export async function previewOrder(
+  locale: Locale,
+  body: { service_id: string; items: Array<{ service_item_id: string; quantity: number }>; urgency: string },
+) {
+  return apiRequest<OrderPreview>("/orders/preview", { locale, method: "POST", body }).then((response) => response.data);
+}
+
+export async function createOrder(session: Session, locale: Locale, body: Record<string, unknown>) {
+  return apiRequest<{ request_id: string; checkout_url: string; total_cents: number; currency: string }>(
+    "/orders",
+    { ...withSession(session, locale), method: "POST", body },
+    session.apiBaseUrl,
+  ).then((response) => response.data);
+}
+
+export async function resumeOrderCheckout(session: Session, locale: Locale, requestId: string) {
+  return apiRequest<{ checkout_url: string }>(
+    `/orders/${requestId}/checkout`,
+    { ...withSession(session, locale), method: "POST", body: {} },
+    session.apiBaseUrl,
+  ).then((response) => response.data);
+}
+
+export async function confirmOrderPayment(session: Session, locale: Locale, requestId: string) {
+  return apiRequest<{ published: boolean; matches: number }>(
+    `/orders/${requestId}/confirm-payment`,
+    { ...withSession(session, locale), method: "POST", body: {} },
+    session.apiBaseUrl,
+  ).then((response) => response.data);
+}
+
+export async function getOrder(session: Session, locale: Locale, requestId: string) {
+  return apiRequest<OrderDetail>(`/orders/${requestId}`, withSession(session, locale), session.apiBaseUrl).then((response) => response.data);
+}
+
+export async function declareAvailableForOrder(session: Session, locale: Locale, requestId: string) {
+  return apiRequest<Quote>(
+    `/orders/${requestId}/available`,
+    { ...withSession(session, locale), method: "POST", body: {} },
+    session.apiBaseUrl,
+  ).then((response) => response.data);
+}
+
+export async function getPayoutStatus(session: Session, locale: Locale) {
+  return apiRequest<PayoutStatus>("/provider-profiles/me/payouts", withSession(session, locale), session.apiBaseUrl).then((response) => response.data);
+}
+
+export async function startPayoutOnboarding(session: Session, locale: Locale) {
+  return apiRequest<{ url: string }>(
+    "/provider-profiles/me/payouts/onboarding",
+    { ...withSession(session, locale), method: "POST", body: {} },
+    session.apiBaseUrl,
+  ).then((response) => response.data);
 }

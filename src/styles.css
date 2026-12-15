@@ -5099,3 +5099,51 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); box-sha
   .message-composer textarea { width: 100%; min-width: 0; min-height: 46px; max-height: 120px; padding: 0.6rem 0.8rem; resize: none; }
   .message-composer .primary-button { grid-column: 2; min-height: 46px; padding: 0 1rem; }
 }
+
+/* ---- Reservation services a prix fixe ---- */
+.booking-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 1.5rem; align-items: start; }
+.booking-card { background: var(--surface-strong); border: 1px solid var(--border); border-radius: 18px; padding: 1.5rem; box-shadow: var(--shadow-sm); }
+.booking-side { display: flex; flex-direction: column; gap: 1.25rem; position: sticky; top: 1rem; }
+.booking-card-head { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.25rem; }
+.booking-title { margin: 0; font-size: 1.6rem; }
+.booking-subtitle { margin: 0.25rem 0 0; color: var(--muted); }
+.booking-section-title { margin: 0 0 1rem; font-size: 1.1rem; }
+.booking-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.booking-item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: 0.85rem 1rem; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-strong); transition: border-color 0.15s, background 0.15s; }
+.booking-item-selected { border-color: var(--brand); background: #fff7f1; }
+.booking-item-media { width: 64px; height: 64px; border-radius: 12px; background: var(--surface-soft); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--accent); }
+.booking-item-media img { width: 100%; height: 100%; object-fit: cover; }
+.booking-item-body { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.booking-item-body strong { font-size: 1rem; }
+.booking-item-price { color: var(--muted-strong); font-size: 0.92rem; }
+.booking-stepper { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem; }
+.booking-stepper button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface-strong); color: var(--text); font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.booking-stepper button:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
+.booking-stepper button:disabled { opacity: 0.4; cursor: not-allowed; }
+.booking-stepper span { min-width: 1.75rem; text-align: center; font-weight: 600; }
+.booking-item-total { min-width: 4.5rem; text-align: right; font-size: 1.05rem; }
+.booking-note { margin: 1rem 0 0; color: var(--muted); font-size: 0.9rem; }
+.booking-fields { display: flex; flex-direction: column; gap: 0.85rem; }
+.booking-fields label { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 500; }
+.booking-fields input, .booking-fields select, .booking-fields textarea { width: 100%; }
+.booking-fields .booking-check { flex-direction: row; align-items: center; gap: 0.6rem; }
+.booking-check input { width: auto; }
+.booking-summary { display: flex; flex-direction: column; gap: 0.6rem; }
+.booking-row { display: flex; justify-content: space-between; gap: 1rem; }
+.booking-row-muted { color: var(--muted); font-size: 0.92rem; }
+.booking-row-total { border-top: 1px solid var(--border); padding-top: 0.75rem; margin-top: 0.25rem; font-size: 1.2rem; font-weight: 700; }
+.booking-empty { color: var(--muted); margin: 0; }
+.booking-submit { width: 100%; margin-top: 0.5rem; }
+.booking-fineprint { color: var(--muted); font-size: 0.82rem; margin: 0; }
+.fixed-order-lines { list-style: none; margin: 0.5rem 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.fixed-order-lines li { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.92rem; }
+.fixed-order-lines small { color: var(--muted); }
+@media (max-width: 900px) {
+  .booking-layout { grid-template-columns: 1fr; }
+  .booking-side { position: static; }
+}
+@media (max-width: 480px) {
+  .booking-item { grid-template-columns: 48px minmax(0, 1fr); }
+  .booking-item-media { width: 48px; height: 48px; }
+  .booking-item-total { grid-column: 2; text-align: left; }
+}

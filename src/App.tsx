@@ -23,6 +23,7 @@ const PricingPage = lazy(async () => ({ default: (await import("./pages/public/P
 const ProvidersPage = lazy(async () => ({ default: (await import("./pages/public/ProvidersPage")).ProvidersPage }));
 const PublicHomePage = lazy(async () => ({ default: (await import("./pages/public/PublicHomePage")).PublicHomePage }));
 const SearchPage = lazy(async () => ({ default: (await import("./pages/public/SearchPage")).SearchPage }));
+const BookServicePage = lazy(async () => ({ default: (await import("./pages/public/BookServicePage")).BookServicePage }));
 const ServicesPage = lazy(async () => ({ default: (await import("./pages/public/ServicesPage")).ServicesPage }));
 const MessagesPage = lazy(async () => ({ default: (await import("./pages/shared/MessagesPage")).MessagesPage }));
 const ProviderActivationPage = lazy(async () => ({ default: (await import("./pages/provider/ProviderActivationPage")).ProviderActivationPage }));
@@ -123,6 +124,7 @@ export default function App() {
             <Route path="tarifs" element={<PricingPage />} />
             <Route path="aide" element={<HelpPage />} />
             <Route path="services" element={<ServicesPage />} />
+            <Route path="reserver/:serviceSlug" element={<BookServicePage />} />
             <Route path="recherche" element={<SearchPage />} />
             <Route path="devenir-prestataire" element={<BecomeProviderPage />} />
             <Route path="connexion" element={<AuthPage mode="login" />} />

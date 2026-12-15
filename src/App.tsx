@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { AppProvider } from "./app/AppProvider";
 import { AppShell } from "./app/AppShell";
@@ -81,9 +81,50 @@ function normalizeLocale(value?: string): Locale {
   return value === "en-CA" ? "en-CA" : "fr-CA";
 }
 
+const LOCALE_STORAGE_KEY = "jobizy_locale";
+
+function isLocale(value?: string): value is Locale {
+  return value === "fr-CA" || value === "en-CA";
+}
+
+// Langue de l'utilisateur : dernière langue utilisée, sinon langue du téléphone/navigateur.
+function preferredLocale(): Locale {
+  try {
+    const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY) ?? undefined;
+    if (isLocale(stored)) return stored;
+  } catch {
+    /* stockage indisponible (navigation privée) */
+  }
+  const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
+  return languages.some((lang) => lang?.toLowerCase().startsWith("en")) &&
+    !languages[0]?.toLowerCase().startsWith("fr")
+    ? "en-CA"
+    : "fr-CA";
+}
+
+// Redirige "/" et les chemins sans langue (raccourcis de la PWA installée) vers la bonne langue.
+function LocaleRedirect() {
+  const location = useLocation();
+  const rest = location.pathname === "/" ? "" : location.pathname;
+  return <Navigate replace to={`/${preferredLocale()}${rest}${location.search}${location.hash}`} />;
+}
+
 function LocaleBoundary() {
   const params = useParams();
   const locale = normalizeLocale(params.locale);
+
+  useEffect(() => {
+    if (!isLocale(params.locale)) return;
+    document.documentElement.lang = params.locale;
+    try {
+      window.localStorage.setItem(LOCALE_STORAGE_KEY, params.locale);
+    } catch {
+      /* ignore */
+    }
+  }, [params.locale]);
+
+  if (!isLocale(params.locale)) return <LocaleRedirect />;
+
   return (
     <AppProvider locale={locale}>
       <AppShell />
@@ -118,7 +159,7 @@ export default function App() {
     <BrowserRouter>
       <Suspense fallback={<RouteFallback />}>
         <Routes>
-          <Route path="/" element={<Navigate replace to="/fr-CA" />} />
+          <Route path="/" element={<LocaleRedirect />} />
           <Route path="/:locale" element={<LocaleBoundary />}>
             <Route index element={<PublicHomePage />} />
             <Route path="comment-ca-marche" element={<HowItWorksPage />} />
@@ -172,7 +213,7 @@ export default function App() {
           </Route>
 
           {/* Catch-all for completely unknown paths */}
-          <Route path="*" element={<Navigate replace to="/fr-CA" />} />
+          <Route path="*" element={<LocaleRedirect />} />
         </Routes>
       </Suspense>
     </BrowserRouter>

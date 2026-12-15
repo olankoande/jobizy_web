@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import {
+  ApiResponseError,
   activateProvider,
   addAvailability,
   addProviderService,
@@ -307,6 +308,12 @@ export function AppProvider({ locale, children }: ProviderProps) {
 
       setCollections(nextState);
     } catch (refreshError) {
+      if (session && refreshError instanceof ApiResponseError && refreshError.httpStatus === 401) {
+        // Session expirée ou jeton d'un ancien format : on déconnecte proprement au lieu d'afficher une erreur.
+        setSession(null);
+        setCollections(emptyCollections);
+        return;
+      }
       const msg = refreshError instanceof Error ? refreshError.message : "";
       const isNetworkError = /networkerror|failed to fetch|load failed/i.test(msg);
       setError(isNetworkError

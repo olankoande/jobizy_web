@@ -27,6 +27,7 @@ const BookServicePage = lazy(async () => ({ default: (await import("./pages/publ
 const CartPage = lazy(async () => ({ default: (await import("./pages/public/CartPage")).CartPage }));
 const FixedCatalogPage = lazy(async () => ({ default: (await import("./pages/public/FixedCatalogPage")).FixedCatalogPage }));
 const ServicesPage = lazy(async () => ({ default: (await import("./pages/public/ServicesPage")).ServicesPage }));
+const RolesPage = lazy(async () => ({ default: (await import("./pages/shared/RolesPage")).RolesPage }));
 const MessagesPage = lazy(async () => ({ default: (await import("./pages/shared/MessagesPage")).MessagesPage }));
 const ProviderActivationPage = lazy(async () => ({ default: (await import("./pages/provider/ProviderActivationPage")).ProviderActivationPage }));
 const ProviderDashboardPage = lazy(async () => ({ default: (await import("./pages/provider/ProviderDashboardPage")).ProviderDashboardPage }));
@@ -146,6 +147,7 @@ export default function App() {
               <Route path="app/parametres" element={<ClientSettingsPage />} />
               <Route path="app/notifications" element={<ClientNotificationsPage />} />
               <Route path="app/profil" element={<ClientProfilePage />} />
+              <Route path="app/roles" element={<RolesPage />} />
 
               <Route path="pro" element={<ProviderDashboardPage />} />
               <Route path="pro/activation" element={<ProviderActivationPage />} />
@@ -162,6 +164,7 @@ export default function App() {
               <Route path="pro/statistiques" element={<ProviderAnalyticsPage />} />
               <Route path="pro/reputation" element={<ProviderReputationPage />} />
               <Route path="pro/parametres" element={<ProviderSettingsPage />} />
+              <Route path="pro/roles" element={<RolesPage />} />
             </Route>
 
             {/* Catch-all for unmatched routes within a locale */}

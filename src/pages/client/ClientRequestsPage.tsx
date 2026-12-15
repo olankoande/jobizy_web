@@ -30,14 +30,13 @@ type RequestDraft = {
   photoNote: string;
 };
 
+// 5 étapes : les dates et photos font partie de l'étape « Détails ».
 const steps: Array<{ id: RequestStep; fr: string; en: string }> = [
   { id: "service", fr: "Service", en: "Service" },
+  { id: "details", fr: "Détails", en: "Details" },
   { id: "location", fr: "Localisation", en: "Location" },
-  { id: "details", fr: "Besoin", en: "Details" },
-  { id: "schedule", fr: "Date et urgence", en: "Schedule" },
   { id: "budget", fr: "Budget", en: "Budget" },
-  { id: "photos", fr: "Photos", en: "Photos" },
-  { id: "review", fr: "Recapitulatif", en: "Review" },
+  { id: "review", fr: "Récapitulatif", en: "Review" },
 ];
 
 function money(value: number | null | undefined, currency = "CAD") {
@@ -152,7 +151,18 @@ export function ClientRequestsPage() {
     refresh,
   } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [view, setView] = useState<"list" | "new">("list");
+  const [view, setView] = useState<"list" | "new">(() => (searchParams.get("nouvelle") ? "new" : "list"));
+  const listType = searchParams.get("type") === "commandes" ? "orders" : searchParams.get("type") === "demandes" ? "custom" : "all";
+  const [serviceQuery, setServiceQuery] = useState("");
+
+  // « Publier une demande » depuis le menu ou le tableau de bord ouvre directement l'assistant
+  useEffect(() => {
+    if (searchParams.get("nouvelle")) {
+      setView("new");
+      searchParams.delete("nouvelle");
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // ── Detail panel state ──
@@ -435,7 +445,7 @@ export function ClientRequestsPage() {
       case "location":
         return Boolean(draft.zoneId);
       case "details":
-        return draft.description.trim().length >= 10;
+        return draft.description.trim().length >= 10 && Boolean(draft.desiredDate && draft.startTime && draft.endTime);
       case "schedule":
         return Boolean(draft.desiredDate && draft.startTime && draft.endTime);
       case "budget":
@@ -498,7 +508,19 @@ export function ClientRequestsPage() {
     }
   }
 
-  const completedCount = steps.filter((step) => isStepComplete(step.id)).length;
+  const visibleRequests = requests.filter((req) => {
+    const fixed = (req as { pricing_mode?: string }).pricing_mode === "fixed";
+    return listType === "all" || (listType === "orders" ? fixed : !fixed);
+  });
+  const serviceNeedle = serviceQuery.trim().toLowerCase();
+  const wizardCategories = serviceNeedle
+    ? categories.filter((category) =>
+        category.name.toLowerCase().includes(serviceNeedle) ||
+        services.some((service) => service.category_id === category.id && service.name.toLowerCase().includes(serviceNeedle)))
+    : categories;
+  const wizardServices = serviceNeedle
+    ? filteredServices.filter((service) => service.name.toLowerCase().includes(serviceNeedle)).concat(filteredServices.filter((service) => !service.name.toLowerCase().includes(serviceNeedle)))
+    : filteredServices;
 
   const chipStyle: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.75rem", color: "#374151", background: "#f3f4f6", borderRadius: "999px", padding: "0.2rem 0.6rem", lineHeight: 1.4 };
   const serviceChipClass = "service-inline-chip";
@@ -509,10 +531,21 @@ export function ClientRequestsPage() {
       {/* ── Header + toggle ── */}
       <section className="panel panel-clean">
         <SectionIntro
-          eyebrow={locale === "en-CA" ? "My requests" : "Mes demandes"}
-          title={locale === "en-CA" ? "Your service requests" : "Vos demandes de service"}
-          body={locale === "en-CA" ? "Track all your published requests and create new ones." : "Suivez toutes vos demandes publiées et créez-en de nouvelles."}
+          eyebrow={view === "new" ? (locale === "en-CA" ? "Custom request" : "Demande sur mesure") : listType === "orders" ? (locale === "en-CA" ? "My orders" : "Mes commandes") : (locale === "en-CA" ? "My requests" : "Mes demandes")}
+          title={view === "new"
+            ? (locale === "en-CA" ? "Post a custom request" : "Publier une demande sur mesure")
+            : listType === "orders"
+              ? (locale === "en-CA" ? "Your fixed-price orders" : "Vos commandes à prix fixes")
+              : (locale === "en-CA" ? "Your service requests" : "Vos demandes de service")}
+          body={view === "new"
+            ? (locale === "en-CA" ? "Describe your need in 5 steps and receive offers from local providers." : "Décrivez votre besoin en 5 étapes et recevez des offres de prestataires locaux.")
+            : (locale === "en-CA" ? "Track your requests and orders, and create new ones." : "Suivez vos demandes et commandes, et créez-en de nouvelles.")}
           aside={
+            view === "list" && listType === "orders" ? (
+              <button className="primary-button" onClick={() => navigate(`/${locale}/prix-fixe`)} type="button">
+                {locale === "en-CA" ? "+ Order a service" : "+ Commander un service"}
+              </button>
+            ) : (
             <button
               className="primary-button"
               onClick={() => { if (view === "new") { setEditingDraftId(null); } setView(view === "new" ? "list" : "new"); }}
@@ -522,6 +555,7 @@ export function ClientRequestsPage() {
                 ? (locale === "en-CA" ? "Back to my requests" : "Retour à mes demandes")
                 : (locale === "en-CA" ? "+ New request" : "+ Nouvelle demande")}
             </button>
+            )
           }
         />
       </section>
@@ -567,8 +601,32 @@ export function ClientRequestsPage() {
 
       {/* ── Request list with inline offer expansion ── */}
       {view === "list" && (
+        <div className="segmented-tabs" role="tablist">
+          {([
+            ["all", "", locale === "en-CA" ? "All" : "Tout"],
+            ["custom", "demandes", locale === "en-CA" ? "Custom requests" : "Demandes sur mesure"],
+            ["orders", "commandes", locale === "en-CA" ? "Fixed-price orders" : "Commandes à prix fixes"],
+          ] as const).map(([key, param, label]) => (
+            <button
+              aria-selected={listType === key}
+              className={listType === key ? "segmented-tab segmented-tab-active" : "segmented-tab"}
+              key={key}
+              onClick={() => {
+                if (param) searchParams.set("type", param); else searchParams.delete("type");
+                setSearchParams(searchParams);
+              }}
+              role="tab"
+              type="button"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {view === "list" && (
         <section className="panel panel-clean">
-          {requests.length === 0 ? (
+          {visibleRequests.length === 0 ? (
             <div className="empty-state empty-state-soft">
               <strong>{locale === "en-CA" ? "No request yet" : "Aucune demande pour l'instant"}</strong>
               <p>{locale === "en-CA" ? "Create your first request to receive quotes from local providers." : "Créez votre première demande pour recevoir des offres de prestataires locaux."}</p>
@@ -578,7 +636,7 @@ export function ClientRequestsPage() {
             </div>
           ) : (
             <div className="stack">
-              {requests.map((req) => {
+              {visibleRequests.map((req) => {
                 const statusInfo = STATUS_LABELS[req.status] ?? { fr: req.status, en: req.status, tone: "" };
                 const reqAny = req as any;
                 const reqService = services.find((s) => s.id === req.service_id);
@@ -1102,73 +1160,70 @@ export function ClientRequestsPage() {
       {/* ── New request wizard ── */}
       {view === "new" && (
       <section className="panel panel-clean request-builder request-builder-wizard">
-        <div className="stack-tight">
-          <div className="wizard-heading">
-            <strong>{locale === "en-CA" ? "Request creation steps" : "Etapes de creation de la demande"}</strong>
-            <p>{locale === "en-CA" ? "Follow each step to prepare a clear request before publishing." : "Suivez chaque etape pour preparer une demande claire avant de la publier."}</p>
-          </div>
-          <div className="wizard-progress-shell">
-            <div className="wizard-progress-header">
-              <strong>{locale === "en-CA" ? `Step ${currentStepIndex + 1} of ${steps.length}` : `Etape ${currentStepIndex + 1} sur ${steps.length}`}</strong>
-              <span>{locale === "en-CA" ? `${completedCount} completed` : `${completedCount} etapes completees`}</span>
-            </div>
-            <div aria-hidden="true" className="wizard-progress-track">
-              <span className="wizard-progress-fill" style={{ width: `${((currentStepIndex + 1) / steps.length) * 100}%` }} />
-            </div>
-            <div className="wizard-step-pills">
-              {steps.map((step, index) => (
+        <ol className="wizard-stepper" aria-label={locale === "en-CA" ? "Request steps" : "Étapes de la demande"}>
+          {steps.map((step, index) => {
+            const state = index < currentStepIndex ? "done" : index === currentStepIndex ? "current" : "todo";
+            return (
+              <li className={`wizard-stepper-item wizard-stepper-${state}`} key={step.id}>
                 <button
-                  className={step.id === currentStep ? "wizard-step-pill wizard-step-pill-active" : "wizard-step-pill"}
-                  disabled={index > currentStepIndex + 1}
-                  key={step.id}
+                  aria-current={state === "current" ? "step" : undefined}
+                  disabled={index > currentStepIndex + 1 || (index === currentStepIndex + 1 && !isStepComplete(currentStep))}
                   onClick={() => setCurrentStep(step.id)}
                   type="button"
                 >
-                  <span>{index + 1}</span>
-                  {locale === "en-CA" ? step.en : step.fr}
+                  <span className="wizard-stepper-dot">{index + 1}</span>
+                  <span className="wizard-stepper-label">{locale === "en-CA" ? step.en : step.fr}</span>
                 </button>
-              ))}
-            </div>
-          </div>
-        </div>
+              </li>
+            );
+          })}
+        </ol>
 
         <section className="wizard-main-panel">
             {currentStep === "service" ? (
               <div className="stack">
                 <div className="wizard-heading">
-                  <strong>{locale === "en-CA" ? "What service do you need?" : "De quel service avez-vous besoin ?"}</strong>
-                  <p>{locale === "en-CA" ? "Start with a concrete service so Jobizy can prepare the best local matching." : "Commencez par un service concret pour preparer le meilleur matching local."}</p>
+                  <strong>{locale === "en-CA" ? "Which service are you looking for?" : "Quel service recherchez-vous ?"}</strong>
                 </div>
 
-                <div className="wizard-choice-grid">
-                  {categories.slice(0, 8).map((category) => (
+                <label className="wizard-search">
+                  <AppIcon className="button-icon" name="search" />
+                  <input
+                    aria-label={locale === "en-CA" ? "Search or select a category" : "Rechercher ou sélectionner une catégorie"}
+                    onChange={(event) => setServiceQuery(event.target.value)}
+                    placeholder={locale === "en-CA" ? "Search or select a category..." : "Rechercher ou sélectionner une catégorie..."}
+                    value={serviceQuery}
+                  />
+                </label>
+
+                <div className="wizard-tile-grid">
+                  {wizardCategories.map((category) => (
                     <button
-                      className={draft.categoryId === category.id ? "wizard-choice-card wizard-choice-card-active" : "wizard-choice-card"}
+                      aria-pressed={draft.categoryId === category.id}
+                      className={draft.categoryId === category.id ? "wizard-tile wizard-tile-active" : "wizard-tile"}
                       key={category.id}
-                      onClick={() => updateDraft({ categoryId: category.id })}
+                      onClick={() => {
+                        const match = serviceNeedle ? services.find((service) => service.category_id === category.id && service.name.toLowerCase().includes(serviceNeedle)) : undefined;
+                        updateDraft(match ? { categoryId: category.id, serviceId: match.id } : { categoryId: category.id });
+                      }}
                       type="button"
                     >
-                      <CategoryIcon icon={category.icon} size={28} />
+                      {draft.categoryId === category.id ? <span className="wizard-tile-check"><AppIcon name="check" /></span> : null}
+                      <CategoryIcon icon={category.icon} size={30} />
                       <strong>{category.name}</strong>
-                      <span>{category.marketing_subtitle || category.description || (locale === "en-CA" ? "Popular category" : "Categorie populaire")}</span>
                     </button>
                   ))}
+                  {wizardCategories.length === 0 ? (
+                    <p className="section-copy">{locale === "en-CA" ? "No category matches this search." : "Aucune catégorie ne correspond à cette recherche."}</p>
+                  ) : null}
                 </div>
 
-                <div className="form-grid form-grid-pro">
-                  <label>
-                    <span>{locale === "en-CA" ? "Category" : "Categorie"}</span>
-                    <select onChange={(event) => updateDraft({ categoryId: event.target.value })} value={draft.categoryId}>
-                      {categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                    </select>
-                  </label>
-                  <label className="field-wide">
-                    <span>{locale === "en-CA" ? "Service" : "Service"}</span>
-                    <select onChange={(event) => updateDraft({ serviceId: event.target.value })} value={draft.serviceId}>
-                      {filteredServices.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                    </select>
-                  </label>
-                </div>
+                <label className="wizard-field">
+                  <span>{locale === "en-CA" ? "Service" : "Service"}</span>
+                  <select onChange={(event) => updateDraft({ serviceId: event.target.value })} value={draft.serviceId}>
+                    {wizardServices.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                  </select>
+                </label>
               </div>
             ) : null}
 
@@ -1246,7 +1301,7 @@ export function ClientRequestsPage() {
               </div>
             ) : null}
 
-            {currentStep === "schedule" ? (
+            {currentStep === "details" ? (
               <div className="stack">
                 <div className="wizard-heading">
                   <strong>{locale === "en-CA" ? "When do you need this service?" : "Quand avez-vous besoin de ce service ?"}</strong>
@@ -1331,7 +1386,7 @@ export function ClientRequestsPage() {
               </div>
             ) : null}
 
-            {currentStep === "photos" ? (
+            {currentStep === "details" ? (
               <div className="stack">
                 <div className="wizard-heading">
                   <strong>{locale === "en-CA" ? "Add visual context if it helps" : "Ajoutez du contexte visuel si utile"}</strong>
@@ -1402,8 +1457,9 @@ export function ClientRequestsPage() {
             ) : null}
 
             <div className="wizard-footer">
-              <button className="ghost-button" disabled={currentStepIndex === 0} onClick={() => moveStep("prev")} type="button">
-                {locale === "en-CA" ? "Back" : "Retour"}
+              <button className="ghost-button wizard-prev" disabled={currentStepIndex === 0} onClick={() => moveStep("prev")} type="button">
+                <AppIcon className="button-icon" name="arrow-left" />
+                {locale === "en-CA" ? "Previous" : "Précédent"}
               </button>
 
               <div className="wizard-footer-actions">
@@ -1427,8 +1483,9 @@ export function ClientRequestsPage() {
                 </button>
 
                 {currentStep !== "review" ? (
-                  <button className="primary-button" disabled={!isStepComplete(currentStep)} onClick={() => moveStep("next")} type="button">
-                    {locale === "en-CA" ? "Continue" : "Continuer"}
+                  <button className="primary-button wizard-next" disabled={!isStepComplete(currentStep)} onClick={() => moveStep("next")} type="button">
+                    {locale === "en-CA" ? "Next" : "Suivant"}
+                    <AppIcon className="button-icon" name="arrow-right" />
                   </button>
                 ) : (
                   <button className="primary-button" disabled={!isStepComplete("review") || isSubmitting} onClick={() => void handlePublish()} type="button">

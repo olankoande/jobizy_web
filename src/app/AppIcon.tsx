@@ -22,7 +22,17 @@ export type AppIconName =
   | "bolt"
   | "chart"
   | "cart"
-  | "tag";
+  | "tag"
+  | "heart"
+  | "arrow-right"
+  | "arrow-left"
+  | "chevron-down"
+  | "shield"
+  | "headset"
+  | "briefcase"
+  | "filter"
+  | "plus"
+  | "settings";
 
 export function AppIcon({
   name,
@@ -93,5 +103,25 @@ export function AppIcon({
       return <svg {...commonProps}><circle cx="9" cy="20" r="1.3" /><circle cx="18" cy="20" r="1.3" /><path d="M2.5 3.5h2.8l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.2a1.6 1.6 0 0 0 1.6-1.2l1.6-6.8H6.4" /></svg>;
     case "tag":
       return <svg {...commonProps}><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l7.9 7.9a1.4 1.4 0 0 1 0 2l-6.6 6.6a1.4 1.4 0 0 1-2 0z" /><circle cx="8.3" cy="8.3" r="1.4" /></svg>;
+    case "heart":
+      return <svg {...commonProps}><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" /></svg>;
+    case "arrow-right":
+      return <svg {...commonProps}><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></svg>;
+    case "arrow-left":
+      return <svg {...commonProps}><path d="M19 12H5" /><path d="m11 6-6 6 6 6" /></svg>;
+    case "chevron-down":
+      return <svg {...commonProps}><path d="m6 9 6 6 6-6" /></svg>;
+    case "shield":
+      return <svg {...commonProps}><path d="M12 3 4 6.5v5.2c0 4.6 3.3 8 8 9.3 4.7-1.3 8-4.7 8-9.3V6.5L12 3Z" /><path d="m8.8 12 2.2 2.2 4.2-4.4" /></svg>;
+    case "headset":
+      return <svg {...commonProps}><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><rect x="3" y="13" width="4" height="6" rx="1.5" /><rect x="17" y="13" width="4" height="6" rx="1.5" /><path d="M19 19c0 1.5-2 2.5-5 2.5" /></svg>;
+    case "briefcase":
+      return <svg {...commonProps}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7" /><path d="M3 12.5h18" /></svg>;
+    case "filter":
+      return <svg {...commonProps}><path d="M4 6h16" /><path d="M7 12h10" /><path d="M10 18h4" /></svg>;
+    case "plus":
+      return <svg {...commonProps}><path d="M12 5v14" /><path d="M5 12h14" /></svg>;
+    case "settings":
+      return <svg {...commonProps}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>;
   }
 }

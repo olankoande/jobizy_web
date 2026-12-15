@@ -1,164 +1,156 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { getQuotes } from "../../lib/api";
 import { useApp } from "../../app/AppProvider";
-import { AppIcon } from "../../app/AppIcon";
-import { EmptyState, isMissionActive, isMissionCompleted, StatCard, StatusChip } from "../shared/Shared";
-import type { Quote } from "../../types";
+import { AppIcon, type AppIconName } from "../../app/AppIcon";
+import { isMissionActive, StatusChip } from "../shared/Shared";
 
-function formatDate(value?: string | null) {
-  if (!value) return "-";
-  return new Intl.DateTimeFormat("fr-CA", { dateStyle: "medium" }).format(new Date(value));
+function formatDate(value: string | null | undefined, locale: string) {
+  if (!value) return "";
+  return new Intl.DateTimeFormat(locale === "en-CA" ? "en-CA" : "fr-CA", { dateStyle: "medium" }).format(new Date(value));
 }
 
-function money(value: number | null | undefined, currency = "CAD") {
-  return new Intl.NumberFormat("fr-CA", { style: "currency", currency }).format((value ?? 0) / 100);
+function money(value: number | null | undefined, locale: string) {
+  return new Intl.NumberFormat(locale === "en-CA" ? "en-CA" : "fr-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format((value ?? 0) / 100);
 }
+
+type Activity = {
+  id: string;
+  kind: "order" | "request" | "mission";
+  title: string;
+  date?: string | null;
+  status?: string | null;
+  offers?: number;
+  amount?: number | null;
+  href: string;
+};
 
 export function ClientDashboardPage() {
   const navigate = useNavigate();
-  const { locale, session, requests, missions, notifications, platform } = useApp();
-  const [recentQuotes, setRecentQuotes] = useState<Array<Quote & { requestTitle?: string }>>([]);
-
-  const latestRequests = useMemo(() => requests.slice(0, 4), [requests]);
-  const activeRequests = useMemo(() => requests.filter((request) => !["closed", "cancelled"].includes(request.status)), [requests]);
-  const activeMissions = useMemo(() => missions.filter((mission) => isMissionActive(mission.status)), [missions]);
-  const completedMissions = useMemo(() => missions.filter((mission) => isMissionCompleted(mission.status)), [missions]);
-  const unreadNotifications = useMemo(() => notifications.filter((item) => !item.is_read), [notifications]);
-
-  useEffect(() => {
-    async function loadRecentQuotes() {
-      if (!session || latestRequests.length === 0) {
-        setRecentQuotes([]);
-        return;
-      }
-
-      const quoteLists = await Promise.all(
-        latestRequests.slice(0, 3).map(async (request) => {
-          try {
-            const quotes = await getQuotes(session, locale, request.id);
-            return quotes.slice(0, 2).map((quote) => ({ ...quote, requestTitle: request.title }));
-          } catch {
-            return [];
-          }
-        }),
-      );
-
-      setRecentQuotes(quoteLists.flat().slice(0, 4));
-    }
-
-    void loadRecentQuotes();
-  }, [latestRequests, locale, session]);
-
-  const quoteCount = recentQuotes.length;
-
-  const firstName = session?.user.first_name || "";
+  const { locale, session, requests, missions } = useApp();
   const L = (fr: string, en: string) => (locale === "en-CA" ? en : fr);
 
+  const isOrder = (request: unknown) => (request as { pricing_mode?: string }).pricing_mode === "fixed";
+  const customRequests = useMemo(() => requests.filter((request) => !isOrder(request)), [requests]);
+  const orders = useMemo(() => requests.filter((request) => isOrder(request)), [requests]);
+  const activeRequests = useMemo(() => customRequests.filter((request) => !["closed", "cancelled", "expired"].includes(request.status)), [customRequests]);
+  const activeOrders = useMemo(() => orders.filter((request) => !["closed", "cancelled", "expired"].includes(request.status)), [orders]);
+  const activeMissions = useMemo(() => missions.filter((mission) => isMissionActive(mission.status)), [missions]);
+  const offersReceived = useMemo(() => activeRequests.reduce((sum, request) => sum + Number(request.offers_count ?? 0), 0), [activeRequests]);
+
+  const activity = useMemo<Activity[]>(() => {
+    const items: Activity[] = [
+      ...requests.map((request) => {
+        const raw = request as typeof request & { total_cents?: number | null; created_at?: string | null };
+        const order = isOrder(request);
+        return {
+          id: `r-${request.id}`,
+          kind: order ? ("order" as const) : ("request" as const),
+          title: request.title || request.service_name || "",
+          date: request.published_at ?? raw.created_at,
+          status: request.status,
+          offers: order ? 0 : Number(request.offers_count ?? 0),
+          amount: order ? raw.total_cents ?? null : null,
+          href: `/${locale}/app/demandes${order ? "?type=commandes" : ""}`,
+        };
+      }),
+      ...missions.map((mission) => ({
+        id: `m-${mission.id}`,
+        kind: "mission" as const,
+        title: mission.request_title || mission.service_name || "Mission",
+        date: mission.started_at ?? mission.created_at,
+        status: mission.status,
+        amount: mission.quote_price_cents ?? null,
+        href: `/${locale}/app/missions`,
+      })),
+    ];
+    return items.sort((a, b) => new Date(b.date ?? 0).getTime() - new Date(a.date ?? 0).getTime()).slice(0, 5);
+  }, [requests, missions, locale]);
+
+  const firstName = session?.user.first_name || "";
+  const kindLabel: Record<Activity["kind"], string> = {
+    order: L("Commande", "Order"),
+    request: L("Demande", "Request"),
+    mission: "Mission",
+  };
+  const kindIcon: Record<Activity["kind"], AppIconName> = { order: "cart", request: "requests", mission: "briefcase" };
+
+  const stats: { value: string; label: string; icon: AppIconName; href: string }[] = [
+    { value: String(activeRequests.length), label: L("Demandes actives", "Active requests"), icon: "requests", href: `/${locale}/app/demandes` },
+    { value: String(activeOrders.length), label: L("Commandes", "Orders"), icon: "cart", href: `/${locale}/app/demandes?type=commandes` },
+    { value: String(activeMissions.length), label: L("Missions en cours", "Missions in progress"), icon: "briefcase", href: `/${locale}/app/missions` },
+    { value: String(offersReceived), label: L("Offres reçues", "Offers received"), icon: "messages", href: `/${locale}/app/demandes` },
+  ];
+
   return (
-    <section className="stack stack-xl">
-      <header className="dash-header">
-        <div>
-          <h1>{L("Bonjour", "Hello")} {firstName} <span aria-hidden="true">👋</span></h1>
-          <p>{L("Prêt(e) à lancer un nouveau projet ?", "Ready to start a new project?")}</p>
-        </div>
-        <button className="primary-button" onClick={() => navigate(`/${locale}/app/demandes`)} type="button">
-          + {L("Publier une demande", "Post a request")}
-        </button>
+    <section className="stack stack-xl dashboard-page">
+      <header className="page-title">
+        <h1>{L("Bonjour", "Hello")} {firstName} <span aria-hidden="true">👋</span></h1>
+        <p>
+          {session?.user.is_provider_enabled
+            ? L("Votre espace Jobizy (Client & Prestataire)", "Your Jobizy space (Client & Provider)")
+            : L("Votre espace Jobizy", "Your Jobizy space")}
+        </p>
       </header>
 
-      <div className="kpi-row">
-        <StatCard icon="requests" label={L("Demandes actives", "Active requests")} value={String(activeRequests.length)} tone="action" />
-        <StatCard icon="messages" label={L("Offres reçues", "Quotes received")} value={String(quoteCount)} tone="trust" />
-        <StatCard icon="mission" label={L("Missions en cours", "Missions in progress")} value={String(activeMissions.length)} tone="info" />
-        <StatCard icon="check" label={L("Missions terminées", "Completed missions")} value={String(completedMissions.length)} tone="support" />
+      <div className="dash-stats">
+        {stats.map((item) => (
+          <button className="dash-stat" key={item.label} onClick={() => navigate(item.href)} type="button">
+            <AppIcon className="dash-stat-icon" name={item.icon} />
+            <strong>{item.value}</strong>
+            <span>{item.label}</span>
+          </button>
+        ))}
       </div>
 
-      <div className="dash-columns">
-        <section className="panel panel-clean">
-          <div className="section-head">
-            <h2>{L("Mes dernières demandes", "My latest requests")}</h2>
-            <button className="text-link-button" onClick={() => navigate(`/${locale}/app/demandes`)} type="button">
-              {L("Voir tout", "See all")} →
-            </button>
-          </div>
-          {latestRequests.length === 0 ? (
-            <EmptyState
-              title={L("Aucune demande pour l'instant.", "No request yet.")}
-              body={L("Décrivez votre besoin en quelques étapes et recevez des offres de prestataires locaux.", "Describe your need in a few steps and receive offers from local providers.")}
-              action={<button className="primary-button" onClick={() => navigate(`/${locale}/app/demandes`)} type="button">{L("Publier une demande", "Post a request")}</button>}
-            />
-          ) : (
-            <div className="row-list">
-              {latestRequests.map((request) => (
-                <article className="row-card" key={request.id}>
-                  <span className="row-card-icon"><AppIcon name="requests" /></span>
-                  <div className="row-card-main">
-                    <strong>{request.title}</strong>
-                    <span className="row-card-meta">
-                      {request.zone_name ? <><AppIcon className="meta-icon" name="location" /> {request.zone_name}</> : null}
-                      {request.published_at ? <> · {formatDate(request.published_at)}</> : null}
-                    </span>
-                  </div>
-                  <div className="row-card-side">
-                    {(request.offers_count ?? 0) > 0 ? (
-                      <span className="count-chip">{request.offers_count} {request.offers_count === 1 ? L("offre", "offer") : L("offres", "offers")}</span>
-                    ) : null}
-                    <StatusChip locale={locale} status={request.status} />
-                    <button className="ghost-button compact-button" onClick={() => navigate(`/${locale}/app/demandes`)} type="button">
-                      {L("Voir", "View")}
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
+      <div className="dash-actions">
+        <button className="dash-action dash-action-blue" onClick={() => navigate(`/${locale}/app/demandes?nouvelle=1`)} type="button">
+          <AppIcon className="dash-action-icon" name="requests" />
+          <strong>{L("Publier une demande sur mesure", "Post a custom request")}</strong>
+          <span>{L("Recevez des offres de prestataires", "Receive offers from providers")} <AppIcon name="arrow-right" /></span>
+        </button>
+        <button className="dash-action dash-action-orange" onClick={() => navigate(`/${locale}/prix-fixe`)} type="button">
+          <AppIcon className="dash-action-icon" name="cart" />
+          <strong>{L("Commander un service à prix fixe", "Order a fixed-price service")}</strong>
+          <span>{L("Achat rapide, prix garanti", "Fast checkout, guaranteed price")} <AppIcon name="arrow-right" /></span>
+        </button>
+      </div>
 
-        <div className="stack">
-          <section className="panel panel-clean">
-            <div className="section-head"><h2>{L("Offres récentes", "Recent offers")}</h2></div>
-            {recentQuotes.length === 0 ? (
-              <p className="section-copy">{L("Dès que des prestataires répondront, leurs prix et délais apparaîtront ici.", "As soon as providers reply, their pricing and timing will appear here.")}</p>
-            ) : (
-              <div className="row-list">
-                {recentQuotes.map((quote) => (
-                  <article className="row-card row-card-compact" key={quote.id}>
-                    <span className="row-card-avatar">{(quote.display_name || quote.business_name || "?").slice(0, 2).toUpperCase()}</span>
-                    <div className="row-card-main">
-                      <strong>{quote.display_name || quote.business_name || quote.provider_profile_id}</strong>
-                      <span className="row-card-meta">{quote.requestTitle || "-"}</span>
-                    </div>
-                    <strong className="row-card-price">{money(quote.estimated_price_cents, platform?.currency ?? "CAD")}</strong>
-                  </article>
-                ))}
-              </div>
-            )}
-            {recentQuotes.length > 0 ? (
-              <button className="outline-button" onClick={() => navigate(`/${locale}/app/demandes`)} type="button">{L("Comparer les offres", "Compare quotes")}</button>
-            ) : null}
-          </section>
-
-          <section className="panel panel-clean">
-            <div className="section-head"><h2>{L("Dernières mises à jour", "Recent updates")}</h2></div>
-            {unreadNotifications.length === 0 ? (
-              <p className="section-copy">{L("Tout est à jour. Les nouvelles offres et mises à jour de mission apparaîtront ici.", "Everything is up to date. New offers and mission updates will appear here.")}</p>
-            ) : (
-              <div className="row-list">
-                {unreadNotifications.slice(0, 4).map((notification) => (
-                  <article className="row-card row-card-compact" key={notification.id}>
-                    <span className="row-card-icon"><AppIcon name="notifications" /></span>
-                    <div className="row-card-main">
-                      <strong>{notification.title}</strong>
-                      <span className="row-card-meta">{formatDate(notification.created_at)}</span>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </section>
+      <section className="activity-panel">
+        <div className="section-head">
+          <h2>{L("Activité récente", "Recent activity")}</h2>
+          <button className="text-link-button" onClick={() => navigate(`/${locale}/app/demandes`)} type="button">
+            {L("Voir tout", "See all")} <AppIcon name="arrow-right" />
+          </button>
         </div>
-      </div>
+        {activity.length === 0 ? (
+          <div className="activity-empty">
+            <strong>{L("Aucune activité pour l'instant.", "No activity yet.")}</strong>
+            <p>{L("Commandez un service à prix fixe ou publiez une demande pour commencer.", "Order a fixed-price service or post a request to get started.")}</p>
+          </div>
+        ) : (
+          <ul className="activity-list">
+            {activity.map((item) => (
+              <li key={item.id}>
+                <button className="activity-row" onClick={() => navigate(item.href)} type="button">
+                  <span className={`activity-icon activity-icon-${item.kind}`}><AppIcon name={kindIcon[item.kind]} /></span>
+                  <span className="activity-main">
+                    <strong><b>{kindLabel[item.kind]} :</b> {item.title}</strong>
+                    <small>{formatDate(item.date, locale)}</small>
+                  </span>
+                  <span className="activity-side">
+                    {item.offers && item.offers > 0 ? (
+                      <span className="count-chip">{item.offers} {item.offers === 1 ? L("offre", "offer") : L("offres", "offers")}</span>
+                    ) : (
+                      <StatusChip locale={locale} status={item.status} />
+                    )}
+                    {item.amount ? <strong className="activity-amount">{money(item.amount, locale)}</strong> : null}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </section>
   );
 }

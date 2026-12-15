@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
 import type { Plan } from "../../types";
+import { intervalLabel } from "../shared/Shared";
 
 const fallbackPlans = (locale: "fr-CA" | "en-CA"): Plan[] => [
   {
@@ -82,7 +83,7 @@ export function PricingPage() {
               : `Niveau de priorité ${plan.priority_level} pour les prestataires qui veulent accélérer progressivement.`}</p>
             <div className="price-tag">
               <span>{new Intl.NumberFormat(locale, { style: "currency", currency: plan.currency }).format(plan.price_cents / 100)}</span>
-              <small>/{plan.billing_interval}</small>
+              <small>/{intervalLabel(locale, plan.billing_interval)}</small>
             </div>
             <div className="feature-list-inline">
               <span>{locale === "en-CA" ? "Replies" : "Réponses"}: {plan.response_limit ?? (locale === "en-CA" ? "Unlimited" : "Illimitées")}</span>

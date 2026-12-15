@@ -1,8 +1,9 @@
+import { uiLocale } from "../../lib/locale";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { activateProvider, addAvailability, addProviderService, addProviderZone, activateProviderProfileStatus, patchProviderProfile, ApiResponseError } from "../../lib/api";
 import { useApp } from "../../app/AppProvider";
-import { EmptyState, SectionIntro, StatCard } from "../shared/Shared";
+import { EmptyState, intervalLabel, SectionIntro, StatCard } from "../shared/Shared";
 
 type ProviderStep = "benefits" | "services" | "zones" | "profile" | "availability" | "review";
 
@@ -624,8 +625,8 @@ export function ProviderActivationPage() {
                 {index === 1 ? <span className="status-chip status-chip-brand">{locale === "en-CA" ? "Recommended" : "Recommande"}</span> : null}
               </div>
               <div className="price-tag">
-                <span>{new Intl.NumberFormat("fr-CA", { style: "currency", currency: plan.currency }).format(plan.price_cents / 100)}</span>
-                <small>/{plan.billing_interval}</small>
+                <span>{new Intl.NumberFormat(uiLocale(), { style: "currency", currency: plan.currency }).format(plan.price_cents / 100)}</span>
+                <small>/{intervalLabel(locale, plan.billing_interval)}</small>
               </div>
               <div className="feature-list-inline">
                 <span>{locale === "en-CA" ? "Replies" : "Reponses"} {plan.response_limit ?? (locale === "en-CA" ? "Unlimited" : "Illimitees")}</span>

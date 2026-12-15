@@ -1,3 +1,4 @@
+import { uiLocale } from "../../lib/locale";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
@@ -5,7 +6,7 @@ import { AppIcon } from "../../app/AppIcon";
 import { CategoryIcon } from "../../app/CategoryIcon";
 import { ApiResponseError, confirmOrderPayment, confirmPublicationPayment, getQuotes, rejectQuote, resumeOrderCheckout, updateRequest } from "../../lib/api";
 import type { Quote } from "../../types";
-import { SectionIntro } from "../shared/Shared";
+import { SectionIntro, statusLabel } from "../shared/Shared";
 import { Modal } from "../../components/Modal";
 
 const REQUEST_DRAFT_STORAGE_KEY = "jobizy_request_wizard_draft";
@@ -40,12 +41,12 @@ const steps: Array<{ id: RequestStep; fr: string; en: string }> = [
 ];
 
 function money(value: number | null | undefined, currency = "CAD") {
-  return new Intl.NumberFormat("fr-CA", { style: "currency", currency }).format((value ?? 0) / 100);
+  return new Intl.NumberFormat(uiLocale(), { style: "currency", currency }).format((value ?? 0) / 100);
 }
 
 function formatDate(value?: string | null) {
   if (!value) return "-";
-  return new Intl.DateTimeFormat("fr-CA", { dateStyle: "medium" }).format(new Date(value));
+  return new Intl.DateTimeFormat(uiLocale(), { dateStyle: "medium" }).format(new Date(value));
 }
 
 function todayIso() {
@@ -112,12 +113,13 @@ function buildGeneratedTitle(
   return `${serviceLabel}${zoneLabel}`;
 }
 
-function buildRequestDescription(draft: RequestDraft) {
+function buildRequestDescription(draft: RequestDraft, locale: string) {
+  const en = locale === "en-CA";
   const parts = [draft.description.trim()];
 
-  if (draft.address.trim()) parts.push(`Adresse ou repere: ${draft.address.trim()}`);
-  if (draft.photoNames.length > 0) parts.push(`Photos preparees: ${draft.photoNames.join(", ")}`);
-  if (draft.photoNote.trim()) parts.push(`Contexte visuel: ${draft.photoNote.trim()}`);
+  if (draft.address.trim()) parts.push(`${en ? "Address or landmark" : "Adresse ou repère"}: ${draft.address.trim()}`);
+  if (draft.photoNames.length > 0) parts.push(`${en ? "Prepared photos" : "Photos préparées"}: ${draft.photoNames.join(", ")}`);
+  if (draft.photoNote.trim()) parts.push(`${en ? "Visual context" : "Contexte visuel"}: ${draft.photoNote.trim()}`);
 
   return parts.filter(Boolean).join("\n\n");
 }
@@ -378,7 +380,7 @@ export function ClientRequestsPage() {
       const { checkout_url } = await resumeOrderCheckout(session, locale, requestId);
       window.location.href = checkout_url;
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Paiement impossible.");
+      window.alert(err instanceof Error ? err.message : (locale === "en-CA" ? "Payment failed." : "Paiement impossible."));
       setPayingOrderId(null);
     }
   }
@@ -399,7 +401,7 @@ export function ClientRequestsPage() {
     () => buildGeneratedTitle(draft, selectedService?.name, selectedZone?.name, locale),
     [draft, locale, selectedService?.name, selectedZone?.name],
   );
-  const requestDescription = useMemo(() => buildRequestDescription(draft), [draft]);
+  const requestDescription = useMemo(() => buildRequestDescription(draft, locale), [draft, locale]);
   const budgetMinCents = useMemo(() => toCents(draft.budgetMin), [draft.budgetMin]);
   const budgetMaxCents = useMemo(() => toCents(draft.budgetMax), [draft.budgetMax]);
   const currentStepIndex = steps.findIndex((step) => step.id === currentStep);
@@ -637,7 +639,7 @@ export function ClientRequestsPage() {
           ) : (
             <div className="stack">
               {visibleRequests.map((req) => {
-                const statusInfo = STATUS_LABELS[req.status] ?? { fr: req.status, en: req.status, tone: "" };
+                const statusInfo = STATUS_LABELS[req.status] ?? { fr: statusLabel("fr-CA", req.status), en: statusLabel("en-CA", req.status), tone: "" };
                 const reqAny = req as any;
                 const reqService = services.find((s) => s.id === req.service_id);
                 const reqCategory = categories.find((c) => c.id === reqService?.category_id);
@@ -649,10 +651,10 @@ export function ClientRequestsPage() {
                 const unreadMessages = reqAny.unread_messages_client_count ?? 0;
                 const budgetMin = req.budget_min_cents;
                 const budgetMax = req.budget_max_cents;
-                const fmt = new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
+                const fmt = new Intl.NumberFormat(uiLocale(), { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
                 const isFixedOrder = reqAny.pricing_mode === "fixed";
                 const budgetLabel = isFixedOrder && reqAny.total_cents != null
-                  ? `${locale === "en-CA" ? "Fixed price" : "Prix fixe"} · ${new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD" }).format(Number(reqAny.total_cents) / 100)}`
+                  ? `${locale === "en-CA" ? "Fixed price" : "Prix fixe"} · ${new Intl.NumberFormat(uiLocale(), { style: "currency", currency: "CAD" }).format(Number(reqAny.total_cents) / 100)}`
                   : budgetMin != null && budgetMax != null
                   ? `${fmt.format(budgetMin / 100)} – ${fmt.format(budgetMax / 100)}`
                   : budgetMax != null ? `≤ ${fmt.format(budgetMax / 100)}`
@@ -996,7 +998,7 @@ export function ClientRequestsPage() {
                   <div style={{ overflowX: "auto", paddingBottom: "0.5rem" }}>
                     <div style={{ display: "grid", gridTemplateColumns: `repeat(${activeQuotes.length}, minmax(220px, 1fr))`, gap: "0.75rem", minWidth: `${activeQuotes.length * 240}px` }}>
                       {activeQuotes.map((quote) => {
-                        const fmt = new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
+                        const fmt = new Intl.NumberFormat(uiLocale(), { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
                         return (
                           <div
                             key={quote.id}
@@ -1026,7 +1028,7 @@ export function ClientRequestsPage() {
                               ) : (
                                 <span style={{ color: "#9ca3af" }}>★ —</span>
                               )}
-                              {quote.rating_count ? <span style={{ color: "#6b7280" }}>({quote.rating_count} avis)</span> : null}
+                              {quote.rating_count ? <span style={{ color: "#6b7280" }}>({quote.rating_count} {locale === "en-CA" ? (quote.rating_count > 1 ? "reviews" : "review") : "avis"})</span> : null}
                             </div>
                             <div style={{ borderTop: "1px solid var(--border)", paddingTop: "0.5rem" }}>
                               <span style={{ fontSize: "0.72rem", color: "var(--text-muted)", display: "block", marginBottom: "0.15rem" }}>
@@ -1106,7 +1108,7 @@ export function ClientRequestsPage() {
                           </div>
                           {quote.estimated_price_cents != null && (
                             <strong style={{ fontSize: "1rem", color: "#111827", flexShrink: 0 }}>
-                              {new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(quote.estimated_price_cents / 100)}
+                              {new Intl.NumberFormat(uiLocale(), { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(quote.estimated_price_cents / 100)}
                             </strong>
                           )}
                         </div>

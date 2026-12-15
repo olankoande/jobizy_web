@@ -1,15 +1,16 @@
+import { uiLocale } from "../../lib/locale";
 import { AppIcon } from "../../app/AppIcon";
 import type { Mission } from "../../types";
 import { StatusChip } from "./Shared";
 
 function formatDate(value?: string | null) {
   if (!value) return "-";
-  return new Intl.DateTimeFormat("fr-CA", { dateStyle: "medium" }).format(new Date(value));
+  return new Intl.DateTimeFormat(uiLocale(), { dateStyle: "medium" }).format(new Date(value));
 }
 
 function money(cents?: number | null) {
   if (cents == null) return null;
-  return new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD" }).format(cents / 100);
+  return new Intl.NumberFormat(uiLocale(), { style: "currency", currency: "CAD" }).format(cents / 100);
 }
 
 export function missionTitle(m: Mission, fr: boolean) {

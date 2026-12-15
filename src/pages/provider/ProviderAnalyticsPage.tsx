@@ -1,19 +1,20 @@
+import { uiLocale } from "../../lib/locale";
 import { useEffect, useState } from "react";
 import { useApp } from "../../app/AppProvider";
 import { getProviderAnalytics } from "../../lib/api";
 import type { ProviderAnalytics } from "../../types";
 
 function fmtCents(cents: number, currency = "CAD") {
-  return new Intl.NumberFormat("fr-CA", { style: "currency", currency, maximumFractionDigits: 0 }).format(cents / 100);
+  return new Intl.NumberFormat(uiLocale(), { style: "currency", currency, maximumFractionDigits: 0 }).format(cents / 100);
 }
 
 function fmtMonth(ym: string) {
   const [y, m] = ym.split("-");
-  return new Intl.DateTimeFormat("fr-CA", { month: "short", year: "2-digit" }).format(new Date(Number(y), Number(m) - 1, 1));
+  return new Intl.DateTimeFormat(uiLocale(), { month: "short", year: "2-digit" }).format(new Date(Number(y), Number(m) - 1, 1));
 }
 
 function BarChart({ data, valueKey, labelKey, color }: { data: any[]; valueKey: string; labelKey: string; color: string }) {
-  if (!data.length) return <p style={{ color: "#9ca3af", fontSize: "0.82rem" }}>Pas encore de données.</p>;
+  if (!data.length) return <p style={{ color: "#9ca3af", fontSize: "0.82rem" }}>{uiLocale() === "en-CA" ? "No data yet." : "Pas encore de données."}</p>;
   const max = Math.max(...data.map((d) => Number(d[valueKey])), 1);
   return (
     <div style={{ display: "flex", alignItems: "flex-end", gap: "0.5rem", height: "80px" }}>

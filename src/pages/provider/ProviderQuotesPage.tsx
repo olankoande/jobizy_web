@@ -1,3 +1,4 @@
+import { uiLocale } from "../../lib/locale";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
@@ -8,12 +9,12 @@ import { EmptyState, SectionIntro, StatCard } from "../shared/Shared";
 
 function formatDate(value?: string | null) {
   if (!value) return "-";
-  return new Intl.DateTimeFormat("fr-CA", { dateStyle: "medium" }).format(new Date(value));
+  return new Intl.DateTimeFormat(uiLocale(), { dateStyle: "medium" }).format(new Date(value));
 }
 
 function formatMoney(cents?: number | null) {
   if (cents == null) return null;
-  return new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(cents / 100);
+  return new Intl.NumberFormat(uiLocale(), { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(cents / 100);
 }
 
 const QUOTE_STATUS: Record<string, { fr: string; en: string; tone: string }> = {

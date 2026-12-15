@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { uiLocale } from "../lib/locale";
 
 // ── Palette ───────────────────────────────────────────────────────────────────
 // Six teintes cohérentes avec le design system Jobizy (brand navy, orange,
@@ -147,7 +148,7 @@ export function AvatarPicker({
             className={value === url ? "avatar-option avatar-option-active" : "avatar-option"}
             key={url}
             onClick={() => onChange(value === url ? "" : url)}
-            title="Choisir cet avatar"
+            title={uiLocale() === "en-CA" ? "Choose this avatar" : "Choisir cet avatar"}
             type="button"
           >
             <img alt="" src={url} />

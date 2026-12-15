@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getReviews } from "../../lib/api";
 import { useApp } from "../../app/AppProvider";
-import { ActionAssistant, EmptyState, SectionIntro, StatCard } from "../shared/Shared";
+import { ActionAssistant, EmptyState, SectionIntro, StatCard, statusLabel } from "../shared/Shared";
 
 export function ProviderReputationPage() {
   const navigate = useNavigate();
@@ -47,7 +47,7 @@ export function ProviderReputationPage() {
           <StatCard label={locale === "en-CA" ? "Average rating" : "Note moyenne"} value={String(providerProfile?.rating_avg ?? 0)} tone="trust" />
           <StatCard label={locale === "en-CA" ? "Published reviews" : "Avis publies"} value={String(providerProfile?.rating_count ?? 0)} tone="info" />
           <StatCard label={locale === "en-CA" ? "Completed missions" : "Missions terminees"} value={String(providerProfile?.completed_missions_count ?? 0)} tone="support" />
-          <StatCard label={locale === "en-CA" ? "Verification" : "Verification"} value={providerProfile?.verification_status ?? "-"} tone="action" />
+          <StatCard label={locale === "en-CA" ? "Verification" : "Vérification"} value={statusLabel(locale, providerProfile?.verification_status)} tone="action" />
         </div>
       </section>
 
@@ -110,7 +110,7 @@ export function ProviderReputationPage() {
                   <strong>{review.rating}/5</strong>
                   <p>{review.comment || (locale === "en-CA" ? "No comment" : "Sans commentaire")}</p>
                 </div>
-                <span className="status-chip">{review.status}</span>
+                <span className="status-chip">{statusLabel(locale, review.status)}</span>
               </div>
             </article>
           ))}

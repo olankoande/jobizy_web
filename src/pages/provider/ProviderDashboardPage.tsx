@@ -1,14 +1,15 @@
+import { uiLocale } from "../../lib/locale";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
 import { ProviderOnboarding } from "../../components/ProviderOnboarding";
 import { getAvailabilities, getProviderServices, getProviderZones } from "../../lib/api";
 import { AppIcon } from "../../app/AppIcon";
-import { ActionAssistant, statusLabel, EmptyState, isMissionActive, isMissionCompleted, SectionIntro, StatCard, ToneCard } from "../shared/Shared";
+import { ActionAssistant, statusLabel, urgencyLabel, EmptyState, isMissionActive, isMissionCompleted, SectionIntro, StatCard, ToneCard } from "../shared/Shared";
 
 function formatDate(value?: string | null) {
   if (!value) return "-";
-  return new Intl.DateTimeFormat("fr-CA", { dateStyle: "medium" }).format(new Date(value));
+  return new Intl.DateTimeFormat(uiLocale(), { dateStyle: "medium" }).format(new Date(value));
 }
 
 export function ProviderDashboardPage() {
@@ -53,7 +54,7 @@ export function ProviderDashboardPage() {
         id: `hot-${match.id}`,
         title: locale === "en-CA" ? "New available request" : "Nouvelle demande disponible",
         body: match.request_title || match.title || (locale === "en-CA" ? "Local opportunity ready for reply." : "Opportunite locale prete pour reponse."),
-        meta: `${match.urgency || (locale === "en-CA" ? "standard" : "standard")} • ${formatDate(match.desired_date)}`,
+        meta: `${urgencyLabel(locale, match.urgency)} • ${formatDate(match.desired_date)}`,
       })),
       ...missions.slice(0, 2).map((mission) => ({
         id: `mission-${mission.id}`,
@@ -151,7 +152,7 @@ export function ProviderDashboardPage() {
                   </span>
                 </div>
                 <div className="row-card-side">
-                  {match.urgency && match.urgency !== "normal" ? <span className="count-chip count-chip-brand">{match.urgency}</span> : null}
+                  {match.urgency && match.urgency !== "normal" ? <span className="count-chip count-chip-brand">{urgencyLabel(locale, match.urgency)}</span> : null}
                   <button className="primary-button compact-button" onClick={() => navigate(`/${locale}/pro/demandes`)} type="button">
                     {L("Répondre", "Reply")}
                   </button>

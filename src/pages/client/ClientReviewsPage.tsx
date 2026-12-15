@@ -1,3 +1,4 @@
+import { uiLocale } from "../../lib/locale";
 import { useEffect, useMemo, useState } from "react";
 import { createReview, getMyClientReputation } from "../../lib/api";
 import { useApp } from "../../app/AppProvider";
@@ -7,7 +8,7 @@ import { Modal } from "../../components/Modal";
 
 function formatDate(value?: string | null) {
   if (!value) return "—";
-  return new Intl.DateTimeFormat("fr-CA", { dateStyle: "medium" }).format(new Date(value));
+  return new Intl.DateTimeFormat(uiLocale(), { dateStyle: "medium" }).format(new Date(value));
 }
 
 function StarPicker({ value, onChange }: { value: number; onChange: (v: number) => void }) {

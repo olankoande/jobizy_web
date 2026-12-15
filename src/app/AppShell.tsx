@@ -225,11 +225,11 @@ export function AppShell() {
             <AppIcon className="button-icon" name="menu" />
           </button>
           {brandButton}
-          {mobileMenuOpen ? <button aria-label="Fermer" className="public-scrim" onClick={() => setMobileMenuOpen(false)} type="button" /> : null}
+          {mobileMenuOpen ? <button aria-label={L("Fermer", "Close")} className="public-scrim" onClick={() => setMobileMenuOpen(false)} type="button" /> : null}
           <div className={mobileMenuOpen ? "mobile-menu mobile-menu-open" : "mobile-menu"}>
             <div className="drawer-head">
               <span className="drawer-title"><img alt="" src="/logo.png" />{t(locale, "brand")}</span>
-              <button aria-label="Fermer" className="icon-button" onClick={() => setMobileMenuOpen(false)} type="button">✕</button>
+              <button aria-label={L("Fermer", "Close")} className="icon-button" onClick={() => setMobileMenuOpen(false)} type="button">✕</button>
             </div>
             <nav className="topnav" role="navigation">
               <button className={location.pathname === `/${locale}` ? "topnav-active" : ""} onClick={() => navigate(`/${locale}`)} type="button">
@@ -331,7 +331,7 @@ export function AppShell() {
         <header className="app-topbar">
           <button
             aria-expanded={mobileMenuOpen}
-            aria-label="Afficher la navigation"
+            aria-label={L("Afficher la navigation", "Show navigation")}
             className="app-topbar-menu"
             onClick={() => setMobileMenuOpen((current) => !current)}
             type="button"
@@ -388,13 +388,13 @@ export function AppShell() {
         </main>
       </div>
 
-      {mobileMenuOpen ? <button aria-label="Fermer" className="sidebar-scrim" onClick={() => setMobileMenuOpen(false)} type="button" /> : null}
+      {mobileMenuOpen ? <button aria-label={L("Fermer", "Close")} className="sidebar-scrim" onClick={() => setMobileMenuOpen(false)} type="button" /> : null}
 
       <CookieConsent locale={locale} />
       <InstallPrompt locale={locale} />
 
       {session ? (
-        <nav aria-label="Navigation mobile" className="mobile-bottom-nav">
+        <nav aria-label={L("Navigation mobile", "Mobile navigation")} className="mobile-bottom-nav">
           {mobileLinks.map((item) => {
             const isMessages = item.href.endsWith("/messages");
             const badge = isMessages ? messagesUnread : 0;

@@ -1,3 +1,5 @@
+import { localizedApiError, networkErrorMessage } from "./apiErrors";
+import { uiLocale } from "./locale";
 import type {
   ApiEnvelope,
   Availability,
@@ -92,15 +94,20 @@ function buildUrl(path: string, query?: RequestOptions["query"], apiBaseUrl = DE
 
 async function apiRequest<T>(path: string, options: RequestOptions = {}, apiBaseUrl = DEFAULT_API_BASE_URL) {
   const url = buildUrl(path, options.query, apiBaseUrl);
-  const response = await fetch(url, {
-    method: options.method ?? "GET",
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
-      ...(options.locale ? { "Accept-Language": options.locale } : {}),
-    },
-    body: options.body ? JSON.stringify(options.body) : undefined,
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: options.method ?? "GET",
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
+        "Accept-Language": options.locale ?? uiLocale(),
+      },
+      body: options.body ? JSON.stringify(options.body) : undefined,
+    });
+  } catch {
+    throw new Error(networkErrorMessage(options.locale ?? uiLocale()));
+  }
 
   const text = await response.text();
   const contentType = response.headers.get("content-type") ?? "";
@@ -117,19 +124,14 @@ async function apiRequest<T>(path: string, options: RequestOptions = {}, apiBase
     : null;
 
   if (!response.ok) {
-    const fallback =
-      !isJson && text
-        ? `Endpoint ${url} a renvoye ${contentType || "un contenu non JSON"}`
-        : `Request failed (${response.status})`;
-    throw new ApiResponseError(
-      response.status,
-      payload?.error?.code ?? "REQUEST_FAILED",
-      payload?.error?.message ?? payload?.error?.code ?? fallback,
-    );
+    const code = payload?.error?.code ?? "REQUEST_FAILED";
+    const raw = payload?.error?.message ?? payload?.error?.code ?? "";
+    throw new ApiResponseError(response.status, code, localizedApiError(options.locale ?? uiLocale(), code, raw, response.status));
   }
 
   if (!payload) {
-    throw new Error(`Endpoint ${url} n'a pas renvoye de JSON valide.`);
+    console.error(`[Jobizy] ${url} did not return valid JSON.`);
+    throw new Error(localizedApiError(options.locale ?? uiLocale(), "INTERNAL_SERVER_ERROR", ""));
   }
 
   return payload;

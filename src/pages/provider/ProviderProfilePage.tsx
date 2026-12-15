@@ -4,7 +4,7 @@ import { useApp } from "../../app/AppProvider";
 import { addProviderZone, createPortfolioItem, deletePortfolioItem, getPortfolio, getProviderZones, removeProviderZone } from "../../lib/api";
 import { Avatar, AvatarPicker, PROVIDER_AVATAR_PRESETS } from "../../components/Avatar";
 import type { PortfolioItem } from "../../types";
-import { ActionAssistant, EmptyState, SectionIntro, StatCard } from "../shared/Shared";
+import { ActionAssistant, EmptyState, SectionIntro, StatCard, statusLabel } from "../shared/Shared";
 
 type ProviderZone = {
   id: string;
@@ -167,8 +167,8 @@ export function ProviderProfilePage() {
           }
         />
         <div className="hero-panel">
-          <StatCard label={locale === "en-CA" ? "Profile status" : "Statut profil"} value={providerProfile.provider_status} tone="trust" />
-          <StatCard label={locale === "en-CA" ? "Verification" : "Vérification"} value={providerProfile.verification_status} tone="info" />
+          <StatCard label={locale === "en-CA" ? "Profile status" : "Statut profil"} value={statusLabel(locale, providerProfile.provider_status)} tone="trust" />
+          <StatCard label={locale === "en-CA" ? "Verification" : "Vérification"} value={statusLabel(locale, providerProfile.verification_status)} tone="info" />
           <StatCard label={locale === "en-CA" ? "Average rating" : "Note moyenne"} value={String(providerProfile.rating_avg)} tone="support" />
           <StatCard label={locale === "en-CA" ? "Open leads" : "Leads ouverts"} value={String(matches.length)} tone="action" />
         </div>
@@ -227,7 +227,7 @@ export function ProviderProfilePage() {
                 : "Ajoutez une description courte, claire et crédible pour le public.")}
             </p>
             <div className="chip-row">
-              <span className="status-chip">{providerProfile.verification_status}</span>
+              <span className="status-chip">{statusLabel(locale, providerProfile.verification_status)}</span>
               <span className="status-chip">{providerProfile.completed_missions_count} {locale === "en-CA" ? "missions" : "missions"}</span>
               {logoUrl ? <span className="status-chip status-chip-muted">{locale === "en-CA" ? "Logo linked" : "Logo lié"}</span> : null}
             </div>

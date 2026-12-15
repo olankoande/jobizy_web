@@ -1,9 +1,10 @@
+import { uiLocale } from "../../lib/locale";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
 import { getPayoutStatus, startPayoutOnboarding } from "../../lib/api";
 import type { PayoutStatus } from "../../types";
-import { EmptyState, SectionIntro, StatCard } from "../shared/Shared";
+import { EmptyState, notificationTitle, SectionIntro, StatCard } from "../shared/Shared";
 
 function bool(value: boolean | number | null | undefined) {
   return value === true || value === 1;
@@ -11,7 +12,7 @@ function bool(value: boolean | number | null | undefined) {
 
 function formatDate(value?: string | null) {
   if (!value) return "-";
-  return new Intl.DateTimeFormat("fr-CA", { dateStyle: "medium" }).format(new Date(value));
+  return new Intl.DateTimeFormat(uiLocale(), { dateStyle: "medium" }).format(new Date(value));
 }
 
 export function ProviderSettingsPage() {
@@ -131,8 +132,8 @@ export function ProviderSettingsPage() {
               <article className="list-card" key={item.id}>
                 <div className="service-card-header">
                   <div>
-                    <strong>{item.title}</strong>
-                    <p>{item.body || item.type}</p>
+                    <strong>{notificationTitle(locale, item)}</strong>
+                    <p>{item.body}</p>
                   </div>
                   <span className={bool(item.is_read) ? "status-chip" : "status-chip status-chip-brand"}>
                     {bool(item.is_read) ? (locale === "en-CA" ? "Read" : "Lu") : (locale === "en-CA" ? "Unread" : "Non lu")}

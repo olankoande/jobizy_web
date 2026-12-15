@@ -1,3 +1,4 @@
+import { uiLocale } from "../../lib/locale";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { getConversationMessages, getConversations, markMessageRead, sendConversationMessage } from "../../lib/api";
@@ -7,7 +8,7 @@ import { EmptyState, statusLabel } from "./Shared";
 
 function formatDate(value?: string | null) {
   if (!value) return "-";
-  return new Intl.DateTimeFormat("fr-CA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+  return new Intl.DateTimeFormat(uiLocale(), { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 }
 
 export function MessagesPage() {

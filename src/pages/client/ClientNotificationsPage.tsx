@@ -1,6 +1,7 @@
+import { uiLocale } from "../../lib/locale";
 import { useApp } from "../../app/AppProvider";
 import { t } from "../../content/i18n";
-import { EmptyState } from "../shared/Shared";
+import { EmptyState, notificationTitle } from "../shared/Shared";
 
 function bool(value: boolean | number | null | undefined) {
   return value === true || value === 1;
@@ -8,7 +9,7 @@ function bool(value: boolean | number | null | undefined) {
 
 function formatDate(value?: string | null) {
   if (!value) return "-";
-  return new Intl.DateTimeFormat("fr-CA", { dateStyle: "medium" }).format(new Date(value));
+  return new Intl.DateTimeFormat(uiLocale(), { dateStyle: "medium" }).format(new Date(value));
 }
 
 export function ClientNotificationsPage() {
@@ -19,7 +20,7 @@ export function ClientNotificationsPage() {
         <div className="section-head"><h2>{t(locale, "notifications")}</h2><button className="ghost-button" onClick={() => void markAllNotificationsRead()} type="button">{t(locale, "markAllRead")}</button></div>
         <div className="stack">
           {notifications.length === 0 ? <EmptyState title={locale === "en-CA" ? "No notifications." : "Aucune notification."} /> : null}
-          {notifications.map((item) => <article className="list-card" key={item.id}><div><strong>{item.title}</strong><p>{item.body || item.type}</p></div><div className="card-meta"><span className={bool(item.is_read) ? "status-chip" : "status-chip status-chip-brand"}>{bool(item.is_read) ? t(locale, "read") : t(locale, "unread")}</span><span>{formatDate(item.created_at)}</span></div></article>)}
+          {notifications.map((item) => <article className="list-card" key={item.id}><div><strong>{notificationTitle(locale, item)}</strong><p>{item.body}</p></div><div className="card-meta"><span className={bool(item.is_read) ? "status-chip" : "status-chip status-chip-brand"}>{bool(item.is_read) ? t(locale, "read") : t(locale, "unread")}</span><span>{formatDate(item.created_at)}</span></div></article>)}
         </div>
       </section>
       <section className="panel">

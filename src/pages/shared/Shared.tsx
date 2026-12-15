@@ -181,6 +181,25 @@ const STATUS_LABELS: Record<string, { fr: string; en: string; tone: "brand" | "i
   cancelled: { fr: "Annulée", en: "Cancelled", tone: "danger" },
   expired: { fr: "Expirée", en: "Expired", tone: "muted" },
   active: { fr: "Actif", en: "Active", tone: "success" },
+  inactive: { fr: "Inactif", en: "Inactive", tone: "muted" },
+  suspended: { fr: "Suspendu", en: "Suspended", tone: "danger" },
+  open: { fr: "Ouverte", en: "Open", tone: "info" },
+  sent: { fr: "Envoyée", en: "Sent", tone: "info" },
+  submitted: { fr: "Envoyée", en: "Submitted", tone: "info" },
+  closed_lost: { fr: "Clôturée", en: "Closed", tone: "muted" },
+  payment_pending: { fr: "Paiement en attente", en: "Payment pending", tone: "brand" },
+  paid: { fr: "Payée", en: "Paid", tone: "success" },
+  failed: { fr: "Échouée", en: "Failed", tone: "danger" },
+  refunded: { fr: "Remboursée", en: "Refunded", tone: "muted" },
+  transferred: { fr: "Versé", en: "Paid out", tone: "success" },
+  trial: { fr: "Essai", en: "Trial", tone: "info" },
+  past_due: { fr: "Paiement en retard", en: "Payment overdue", tone: "danger" },
+  verified: { fr: "Vérifié", en: "Verified", tone: "success" },
+  unverified: { fr: "Non vérifié", en: "Not verified", tone: "muted" },
+  approved: { fr: "Approuvé", en: "Approved", tone: "success" },
+  under_review: { fr: "En vérification", en: "Under review", tone: "brand" },
+  hidden: { fr: "Masqué", en: "Hidden", tone: "muted" },
+  resolved: { fr: "Résolu", en: "Resolved", tone: "success" },
   // Statuts de mission renvoyés par le serveur (français)
   confirmee: { fr: "Confirmée", en: "Confirmed", tone: "info" },
   planifiee: { fr: "Planifiée", en: "Scheduled", tone: "info" },
@@ -210,6 +229,69 @@ export function statusLabel(locale: string, status?: string | null) {
   if (entry) return locale === "en-CA" ? entry.en : entry.fr;
   const pretty = status.replace(/_/g, " ");
   return pretty.charAt(0).toUpperCase() + pretty.slice(1);
+}
+
+const NOTIFICATION_TITLES: Record<string, [fr: string, en: string]> = {
+  request_published: ["Demande publiée", "Request posted"],
+  request_cancelled: ["Demande annulée", "Request cancelled"],
+  request_matched: ["Nouvelle opportunité disponible", "New opportunity available"],
+  new_match: ["Nouvelle demande disponible", "New request available"],
+  new_match_for_provider: ["Nouvelle demande disponible", "New request available"],
+  quote_received: ["Nouvelle offre reçue", "New quote received"],
+  new_quote: ["Nouvelle offre reçue", "New quote received"],
+  new_quote_received: ["Nouvelle offre reçue", "New quote received"],
+  quote_withdrawn: ["Offre retirée", "Quote withdrawn"],
+  quote_rejected: ["Offre non retenue", "Quote not selected"],
+  quote_accepted: ["Offre acceptée", "Quote accepted"],
+  mission_confirmed: ["Mission confirmée", "Job confirmed"],
+  mission_cancelled: ["Mission annulée", "Job cancelled"],
+  new_message: ["Nouveau message", "New message"],
+  new_message_received: ["Nouveau message", "New message"],
+  subscription_updated: ["Abonnement activé", "Subscription activated"],
+  subscription_created: ["Abonnement activé", "Subscription activated"],
+  subscription_renewed: ["Abonnement renouvelé", "Subscription renewed"],
+  subscription_past_due: ["Paiement d'abonnement en retard", "Subscription payment overdue"],
+  subscription_cancelled: ["Abonnement annulé", "Subscription cancelled"],
+  subscription_expired: ["Abonnement expiré", "Subscription expired"],
+  dispute_opened: ["Litige ouvert", "Dispute opened"],
+  fixed_order_paid: ["Réservation confirmée", "Booking confirmed"],
+  fixed_order_matched: ["Nouvelle commande à prix fixe", "New fixed-price order"],
+  fixed_order_expired: ["Commande expirée", "Order expired"],
+  order_refunded: ["Remboursement effectué", "Refund issued"],
+  payout_sent: ["Versement envoyé", "Payout sent"],
+  invoice_available: ["Facture disponible", "Invoice available"],
+  request_publication_payment_succeeded: ["Paiement de publication reçu", "Posting payment received"],
+  request_publication_payment_failed: ["Paiement de publication refusé", "Posting payment failed"],
+  reminder_unread_quote_48h: ["Des offres vous attendent", "Quotes are waiting for you"],
+  reminder_no_decision_5d: ["Choisissez votre prestataire", "Choose your provider"],
+  reminder_expiring_24h: ["Votre demande expire bientôt", "Your request expires soon"],
+};
+
+/** Titre d'une notification dans la langue de l'interface (le backend l'enregistre en français). */
+export function notificationTitle(locale: string, item: { type?: string | null; title?: string | null }) {
+  const entry = item.type ? NOTIFICATION_TITLES[item.type] : undefined;
+  if (entry) return locale === "en-CA" ? entry[1] : entry[0];
+  return item.title ?? "";
+}
+
+/** Période de facturation d'un plan (« mois », « month »...). */
+export function intervalLabel(locale: string, interval?: string | null) {
+  const en = locale === "en-CA";
+  if (!interval || interval === "monthly" || interval === "month" || interval === "mois") return en ? "month" : "mois";
+  if (interval === "yearly" || interval === "year" || interval === "annual" || interval === "an") return en ? "year" : "an";
+  if (interval === "weekly" || interval === "week") return en ? "week" : "semaine";
+  return interval;
+}
+
+/** Niveau d'urgence d'une demande. */
+export function urgencyLabel(locale: string, urgency?: string | null) {
+  const en = locale === "en-CA";
+  switch (urgency) {
+    case "urgent": case "high": return "Urgent";
+    case "fast": case "rapide": return en ? "Fast" : "Rapide";
+    case "low": case "flexible": return "Flexible";
+    default: return "Standard";
+  }
 }
 
 export function StatusChip({ locale, status }: { locale: string; status?: string | null }) {

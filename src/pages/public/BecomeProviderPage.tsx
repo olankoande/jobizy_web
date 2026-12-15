@@ -1,10 +1,11 @@
+import { uiLocale } from "../../lib/locale";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
 import { AppIcon } from "../../app/AppIcon";
-import { SectionIntro } from "../shared/Shared";
+import { intervalLabel, SectionIntro } from "../shared/Shared";
 
 function money(value: number, currency: string) {
-  return new Intl.NumberFormat("fr-CA", { style: "currency", currency }).format(value / 100);
+  return new Intl.NumberFormat(uiLocale(), { style: "currency", currency }).format(value / 100);
 }
 
 export function BecomeProviderPage() {
@@ -117,7 +118,7 @@ export function BecomeProviderPage() {
               </div>
               <div className="price-tag">
                 <span>{money(plan.price_cents, plan.currency)}</span>
-                <small>/{plan.billing_interval}</small>
+                <small>/{intervalLabel(locale, plan.billing_interval)}</small>
               </div>
               <div className="feature-list-inline">
                 <span>{locale === "en-CA" ? "Priority level" : "Priorite"} {plan.priority_level}</span>

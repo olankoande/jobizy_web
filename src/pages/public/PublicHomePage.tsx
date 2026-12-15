@@ -9,7 +9,7 @@ import {
   getPublicTestimonials,
   mapPublicProviderSpotlights,
 } from "../../content/marketplaceContent";
-import { SectionIntro } from "../shared/Shared";
+import { intervalLabel, SectionIntro } from "../shared/Shared";
 import { CatalogImage, money, ServiceCard } from "./FixedShared";
 
 type Audience = "client" | "provider";
@@ -457,7 +457,7 @@ export function PublicHomePage() {
               </div>
               <div className="price-tag">
                 <span>{new Intl.NumberFormat(locale, { style: "currency", currency: plan.currency }).format(plan.price_cents / 100)}</span>
-                <small>/{plan.billing_interval}</small>
+                <small>/{intervalLabel(locale, plan.billing_interval)}</small>
               </div>
               <div className="feature-list-inline">
                 <span>{locale === "en-CA" ? "Replies" : "Reponses"}: {plan.response_limit ?? (locale === "en-CA" ? "Unlimited" : "Illimitees")}</span>

@@ -1,3 +1,4 @@
+import { uiLocale } from "../../lib/locale";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
@@ -9,7 +10,7 @@ import { Modal } from "../../components/Modal";
 
 function formatDate(value?: string | null) {
   if (!value) return "-";
-  return new Intl.DateTimeFormat("fr-CA", { dateStyle: "short" }).format(new Date(value));
+  return new Intl.DateTimeFormat(uiLocale(), { dateStyle: "short" }).format(new Date(value));
 }
 
 type QuoteForm = {
@@ -86,13 +87,13 @@ export function ProviderRequestsPage() {
 
   function formatBudget(req: MatchingRequest) {
     if (req.pricing_mode === "fixed" && req.provider_payout_cents != null) {
-      const amount = new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD" }).format(req.provider_payout_cents / 100);
+      const amount = new Intl.NumberFormat(uiLocale(), { style: "currency", currency: "CAD" }).format(req.provider_payout_cents / 100);
       return locale === "en-CA" ? `You receive ${amount}` : `Vous recevez ${amount}`;
     }
     if (req.budget_min_cents == null && req.budget_max_cents == null) {
       return locale === "en-CA" ? "To discuss" : "A discuter";
     }
-    const fmt = (v: number) => new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD" }).format(v / 100);
+    const fmt = (v: number) => new Intl.NumberFormat(uiLocale(), { style: "currency", currency: "CAD" }).format(v / 100);
     if (req.budget_min_cents != null && req.budget_max_cents != null) {
       return `${fmt(req.budget_min_cents)} – ${fmt(req.budget_max_cents)}`;
     }

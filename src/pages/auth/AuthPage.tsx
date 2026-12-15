@@ -103,7 +103,8 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
 
     void renderGoogleButton().catch((scriptError) => {
       if (!cancelled) {
-        setError(scriptError instanceof Error ? scriptError.message : t(locale, "unexpectedError"));
+        console.error(scriptError);
+        setError(locale === "en-CA" ? "Google sign-in could not be loaded. Use your email and password." : "La connexion Google n'a pas pu être chargée. Utilisez votre courriel et votre mot de passe.");
       }
     });
 

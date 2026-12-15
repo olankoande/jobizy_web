@@ -1,10 +1,11 @@
+import { uiLocale } from "../../lib/locale";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
 import { EmptyState, SectionIntro } from "../shared/Shared";
 
 function money(value: number, currency: string) {
-  return new Intl.NumberFormat("fr-CA", { style: "currency", currency }).format(value / 100);
+  return new Intl.NumberFormat(uiLocale(), { style: "currency", currency }).format(value / 100);
 }
 
 function formatDate(value: string | null | undefined, locale: string) {

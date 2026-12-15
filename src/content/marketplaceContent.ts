@@ -34,18 +34,13 @@ function svgDataUri(title: string, subtitle: string, colors: [string, string], a
 const visualMap = {
   "maison-entretien": svgDataUri("Home care", "Reliable teams", ["#0f3d56", "#2e8ca6"], "#ffce73"),
   "metiers-specialises": svgDataUri("Trades", "Licensed local pros", ["#133357", "#3a6799"], "#ffa35c"),
-  "tech-numerique": svgDataUri("Tech support", "Remote and onsite", ["#173b4f", "#4ba0b8"], "#93d6ff"),
-  "cours-formation": svgDataUri("Tutoring", "Coaching that fits", ["#28453f", "#5d8f81"], "#ffd27a"),
-  "nettoyage-residentiel": svgDataUri("Cleaning", "Move-in ready", ["#365f73", "#88c1d5"], "#fff4b3"),
+  "tech-numerique": svgDataUri("Tech support", "Remote and onsite", ["#173b4f", "#4ba0b8"], "#93d6ff"),
   plomberie: svgDataUri("Plumbing", "Fast repairs", ["#173c74", "#5b8ac4"], "#a1e6ff"),
   "electricite-residentielle": svgDataUri("Electrical", "Install and upgrade", ["#433659", "#8b6cc6"], "#ffd36e"),
-  "support-informatique": svgDataUri("IT help", "Devices restored", ["#274b63", "#69b0d2"], "#e7fbff"),
-  "tutorat-scolaire": svgDataUri("School help", "Clear weekly progress", ["#3b4b36", "#7b9b67"], "#fff0b0"),
-  "peinture-interieure": svgDataUri("Painting", "Clean finishes", ["#69452b", "#c28d5a"], "#ffe2b8"),
-  "nettoyage-fin-de-bail": svgDataUri("Move-out clean", "Kitchen, bath and floors", ["#31556a", "#7cb7d0"], "#e8fbff"),
+  "support-informatique": svgDataUri("IT help", "Devices restored", ["#274b63", "#69b0d2"], "#e7fbff"),
+  "peinture-interieure": svgDataUri("Painting", "Clean finishes", ["#69452b", "#c28d5a"], "#ffe2b8"),
   "reparation-fuite-eau": svgDataUri("Leak repair", "Same-day availability", ["#1d3d74", "#6d9cde"], "#bde4ff"),
-  "installation-borne-ve": svgDataUri("EV charger", "Home installation", ["#2c3f57", "#4e7ea8"], "#90ffd4"),
-  "tutorat-mathematiques-secondaire": svgDataUri("Math tutoring", "Weekly sessions", ["#415133", "#85ad58"], "#fff0a0"),
+  "installation-borne-ve": svgDataUri("EV charger", "Home installation", ["#2c3f57", "#4e7ea8"], "#90ffd4"),
   "depannage-ordinateur-portable": svgDataUri("Laptop repair", "Faster devices", ["#20465d", "#56a0bb"], "#b8effd"),
   "peinture-appartement-3-1-2": svgDataUri("Apartment paint", "One-day refresh", ["#785436", "#d09163"], "#fff1d7"),
 } as const;
@@ -100,7 +95,7 @@ export function getCitySpotlights(locale: Locale, zones: Zone[]) {
     {
       key: "quebec city",
       city: locale === "en-CA" ? "Quebec City" : "Quebec",
-      promise: locale === "en-CA" ? "Planned projects, painting and tutoring with clear scheduling." : "Projets planifies, peinture et tutorat avec des delais clairs.",
+      promise: locale === "en-CA" ? "Planned projects, painting and repairs with clear scheduling." : "Projets planifies, peinture et reparations avec des delais clairs.",
       neighborhood: locale === "en-CA" ? "Sainte-Foy, Montcalm" : "Sainte-Foy, Montcalm",
     },
   ];

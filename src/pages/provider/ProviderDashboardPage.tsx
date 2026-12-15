@@ -42,7 +42,7 @@ export function ProviderDashboardPage() {
     [missions],
   );
   const L = (fr: string, en: string) => (locale === "en-CA" ? en : fr);
-  const currentSubscription = subscriptions[0] ?? null;
+  const currentSubscription = subscriptions.find((subscription) => ["active", "trial", "past_due"].includes(subscription.status)) ?? null;
   const currentPlan = currentSubscription?.plan_name ?? currentSubscription?.plan_code ?? (locale === "en-CA" ? "Free" : "Gratuit");
   const responseLimit = currentSubscription?.response_limit ?? null;
   const remainingResponses = responseLimit == null ? null : Math.max(responseLimit - answeredCount, 0);
@@ -109,7 +109,7 @@ export function ProviderDashboardPage() {
           <AppIcon className="button-icon" name="subscription" />
           <span>
             <strong>{L("Plan", "Plan")} {currentPlan}</strong>
-            {currentSubscription?.ends_at ? <small>{L("Jusqu'au", "Until")} {formatDate(currentSubscription.ends_at)}</small> : <small>{L("Gérer mon plan", "Manage my plan")}</small>}
+            {currentSubscription?.ends_at ? <small>{currentSubscription.cancel_at_period_end ? L("Jusqu'au", "Until") : L("Renouvellement le", "Renews on")} {formatDate(currentSubscription.ends_at)}</small> : <small>{L("Gérer mon plan", "Manage my plan")}</small>}
           </span>
         </button>
       </header>

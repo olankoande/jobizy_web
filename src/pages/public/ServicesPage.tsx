@@ -35,7 +35,7 @@ export function ServicesPage() {
         <div className="catalog-toolbar">
           <label className="search-field">
             <span>{locale === "en-CA" ? "Search a service" : "Rechercher un service"}</span>
-            <input onChange={(event) => setQuery(event.target.value)} placeholder={locale === "en-CA" ? "Plumbing, painting, tutoring..." : "Plomberie, peinture, tutorat..."} value={query} />
+            <input onChange={(event) => setQuery(event.target.value)} placeholder={locale === "en-CA" ? "Plumbing, painting, furniture..." : "Plomberie, peinture, meubles..."} value={query} />
           </label>
           <label className="search-field">
             <span>{locale === "en-CA" ? "Suggested city" : "Ville suggeree"}</span>

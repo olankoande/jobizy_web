@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
-import { AppIcon, type AppIconName } from "../../app/AppIcon";
+import { AppIcon } from "../../app/AppIcon";
 import { CategoryIcon } from "../../app/CategoryIcon";
 import {
   getFaqItems,
@@ -10,7 +10,7 @@ import {
   mapPublicProviderSpotlights,
 } from "../../content/marketplaceContent";
 import { SectionIntro } from "../shared/Shared";
-import { CatalogImage, money } from "./FixedShared";
+import { CatalogImage, money, ServiceCard } from "./FixedShared";
 
 type Audience = "client" | "provider";
 
@@ -23,8 +23,6 @@ export function PublicHomePage() {
   const [assistantServiceId, setAssistantServiceId] = useState("");
   const [assistantZone, setAssistantZone] = useState("");
   const [assistantNeed, setAssistantNeed] = useState("");
-  const [heroQuery, setHeroQuery] = useState("");
-  const [heroCity, setHeroCity] = useState("");
 
   const providerSpotlights = useMemo(
     () => mapPublicProviderSpotlights(locale, publicProviders).length > 0 ? mapPublicProviderSpotlights(locale, publicProviders) : getProviderSpotlights(locale),
@@ -118,156 +116,115 @@ export function PublicHomePage() {
         { value: "4.9/5", label: "satisfaction moyenne" },
       ];
 
-  const heroStats: { value: string; label: string; icon: AppIconName }[] = [
-    { value: String(services.length || featuredServices.length), label: locale === "en-CA" ? "services available" : "services disponibles", icon: "requests" },
-    { value: String(categories.length), label: locale === "en-CA" ? "categories" : "catégories", icon: "spark" },
-    { value: String(cityOptions.length), label: locale === "en-CA" ? "cities covered" : "villes couvertes", icon: "location" },
-    { value: locale === "en-CA" ? "Direct" : "Direct", label: locale === "en-CA" ? "payment with your provider" : "paiement avec votre prestataire", icon: "wallet" },
-  ];
-
-  const requestTarget = `/${locale}/app/demandes`;
+  const L = (fr: string, en: string) => (locale === "en-CA" ? en : fr);
+  const heroImage = fixedServices.find((service) => service.image_url)?.image_url ?? null;
+  const fixedCategoryTiles = categories
+    .map((category) => {
+      const prices = fixedServices.filter((service) => service.category_id === category.id).map((service) => service.from_price_cents ?? 0);
+      return { category, from: prices.length > 0 ? Math.min(...prices) : -1 };
+    })
+    .filter((entry) => entry.from >= 0)
+    .slice(0, 6);
+  const requestTarget = `/${locale}/app/demandes?nouvelle=1`;
   const requestCtaHref = session ? requestTarget : `/${locale}/inscription?next=${encodeURIComponent(requestTarget)}`;
   const providerCtaHref = session ? `/${locale}/pro` : `/${locale}/devenir-prestataire`;
 
   return (
     <section className="stack stack-xl public-home">
-      <section className="home-hero">
-        <div className="home-hero-copy">
-          <span className="home-hero-badge">
-            <AppIcon className="button-icon" name="check" />
-            {locale === "en-CA" ? "Verified local providers" : "Prestataires locaux vérifiés"}
+      <section className="hero2">
+        <div className="hero2-copy">
+          <span className="hero2-badge">
+            <span className="hero2-badge-dot"><AppIcon name="check" /></span>
+            {L("Marketplace de services", "Services marketplace")}
           </span>
-          <h1>{locale === "en-CA" ? "Find the right provider for all your needs" : "Trouvez le bon prestataire pour tous vos besoins"}</h1>
-          <p className="home-hero-sub">
-            {locale === "en-CA"
-              ? "Jobizy connects you with trusted professionals, close to home."
-              : "Jobizy vous met en relation avec des professionnels de confiance, près de chez vous."}
+          <h1>
+            {L("Vos services du quotidien,", "Your everyday services,")}<br />
+            {L("à la demande ", "on demand ")}<em>{L("ou à prix fixe", "or at a fixed price")}</em>
+          </h1>
+          <p className="hero2-sub">
+            {L(
+              "Commandez un service prêt à l'emploi ou publiez votre besoin pour recevoir des offres de prestataires qualifiés, près de chez vous.",
+              "Order a ready-to-book service or post your need to receive offers from qualified providers near you.",
+            )}
           </p>
-
-          <form
-            className="home-search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const params = new URLSearchParams();
-              if (heroQuery.trim()) params.set("q", heroQuery.trim());
-              if (heroCity) params.set("ville", heroCity);
-              const qs = params.toString();
-              navigate(`/${locale}/recherche${qs ? `?${qs}` : ""}`);
-            }}
-            role="search"
-          >
-            <label className="home-search-field">
-              <AppIcon className="button-icon" name="search" />
-              <input
-                aria-label={locale === "en-CA" ? "Which service are you looking for?" : "Quel service recherchez-vous ?"}
-                id="home-search-query"
-                onChange={(event) => setHeroQuery(event.target.value)}
-                placeholder={locale === "en-CA" ? "Which service are you looking for?" : "Quel service recherchez-vous ?"}
-                value={heroQuery}
-              />
-            </label>
-            <label className="home-search-field home-search-city">
-              <AppIcon className="button-icon" name="location" />
-              <select
-                aria-label={locale === "en-CA" ? "Your city" : "Votre ville"}
-                id="home-search-city"
-                onChange={(event) => setHeroCity(event.target.value)}
-                value={heroCity}
-              >
-                <option value="">{locale === "en-CA" ? "Your city" : "Votre ville"}</option>
-                {cityOptions.map((city) => (
-                  <option key={city} value={city}>{city}</option>
-                ))}
-              </select>
-            </label>
-            <button aria-label={locale === "en-CA" ? "Search" : "Rechercher"} className="home-search-submit" type="submit">
-              <AppIcon className="button-icon" name="search" />
-            </button>
-          </form>
-
-          <div className="home-hero-cta">
+          <div className="hero2-cta">
             <button className="primary-button" onClick={() => navigate(`/${locale}/prix-fixe`)} type="button">
-              {locale === "en-CA" ? "Book at a fixed price" : "Réserver à prix fixe"}
+              {L("Explorer les services", "Explore services")} <AppIcon className="button-icon" name="arrow-right" />
             </button>
             <button className="outline-button" onClick={() => navigate(requestCtaHref)} type="button">
-              {locale === "en-CA" ? "Post a request" : "Publier une demande"}
-            </button>
-            <button className="outline-button" onClick={() => navigate(providerCtaHref)} type="button">
-              {locale === "en-CA" ? "Become a provider" : "Devenir prestataire"}
+              {L("Publier une demande", "Post a request")}
             </button>
           </div>
         </div>
 
-        <div aria-hidden="true" className="home-hero-visual">
-          <span className="hv-shape hv-shape-orange" />
-          <span className="hv-shape hv-shape-blue" />
-          <div className="hv-card hv-card-main">
-            <span className="hv-check"><AppIcon name="check" /></span>
-            <div>
-              <strong>{locale === "en-CA" ? "Request posted" : "Demande publiée"}</strong>
-              <small>{locale === "en-CA" ? "Offers are on their way" : "Les offres arrivent"}</small>
-            </div>
+        <div className="hero2-visual">
+          <span aria-hidden="true" className="hero2-blob" />
+          <div className="hero2-photo">
+            {heroImage ? <CatalogImage alt="" icon={null} size={60} url={heroImage} /> : null}
           </div>
-          <div className="hv-card hv-card-offer">
-            <span className="hv-avatar">AP</span>
-            <div>
-              <strong>{locale === "en-CA" ? "New offer" : "Nouvelle offre"}</strong>
-              <small>{locale === "en-CA" ? "Price, timing and reviews" : "Prix, délai et avis"}</small>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="home-categories" aria-label={locale === "en-CA" ? "Popular categories" : "Catégories populaires"}>
-        {featuredCategories.map((category) => (
-          <button className="home-category" key={category.id} onClick={() => navigate(`/${locale}/categories`)} type="button">
-            <CategoryIcon icon={category.icon} size={26} />
-            <span>{category.name}</span>
+          <button className="hero2-float hero2-float-a" onClick={() => navigate(`/${locale}/prix-fixe`)} type="button">
+            <span className="hero2-float-icon hero2-float-orange"><AppIcon name="cart" /></span>
+            <span><strong>{L("Services à prix fixes", "Fixed-price services")}</strong><small>{L("Achat immédiat", "Instant booking")}</small></span>
           </button>
-        ))}
-        <button className="home-category home-category-more" onClick={() => navigate(`/${locale}/categories`)} type="button">
-          <span className="home-category-dots">•••</span>
-          <span>{locale === "en-CA" ? "And more" : "Et bien plus…"}</span>
-        </button>
+          <button className="hero2-float hero2-float-b" onClick={() => navigate(requestCtaHref)} type="button">
+            <span className="hero2-float-icon hero2-float-blue"><AppIcon name="requests" /></span>
+            <span><strong>{L("Demande sur mesure", "Custom request")}</strong><small>{L("Recevez des offres", "Receive offers")}</small></span>
+          </button>
+        </div>
       </section>
 
-      {fixedServices.length > 0 ? (
-        <section className="panel panel-clean">
-          <SectionIntro
-            eyebrow={locale === "en-CA" ? "Fixed prices" : "Prix fixes"}
-            title={locale === "en-CA" ? "Popular services, price known in advance" : "Services populaires, prix connu d'avance"}
-            aside={<button className="secondary-button" onClick={() => navigate(`/${locale}/prix-fixe`)} type="button">{locale === "en-CA" ? "See the catalogue" : "Voir le catalogue"}</button>}
-          />
-          <div className="fixed-grid">
-            {fixedServices.slice(0, 6).map((service) => (
-              <button className="fixed-card" key={service.id} onClick={() => navigate(`/${locale}/reserver/${service.slug}`)} type="button">
-                <div className="fixed-card-media">
-                  <CatalogImage alt={service.name} icon={categories.find((category) => category.id === service.category_id)?.icon} size={44} url={service.image_url} />
-                </div>
-                <div className="fixed-card-body">
-                  <strong>{service.name}</strong>
-                  <div className="fixed-card-foot">
-                    <span>{service.from_price_cents != null ? (locale === "en-CA" ? "From " : "À partir de ") + money(service.from_price_cents, locale) : ""}</span>
-                    <span className="fixed-card-cta">{locale === "en-CA" ? "Book ›" : "Réserver ›"}</span>
-                  </div>
-                </div>
+      <section className="trust-row" aria-label={L("Nos garanties", "Our guarantees")}>
+        <span><AppIcon name="shield" /> {L("Prestataires vérifiés", "Verified providers")}</span>
+        <span><AppIcon name="billing" /> {L("Paiement sécurisé", "Secure payment")}</span>
+        <span><AppIcon name="reputation" /> {L("Avis clients", "Customer reviews")}</span>
+        <span><AppIcon name="headset" /> {L("Support local", "Local support")}</span>
+      </section>
+
+      {fixedCategoryTiles.length > 0 ? (
+        <section className="home-block">
+          <div className="home-block-head">
+            <h2>{L("Explorez nos services à prix fixes", "Explore our fixed-price services")}</h2>
+            <button className="text-link-button" onClick={() => navigate(`/${locale}/prix-fixe`)} type="button">
+              {L("Voir tout", "See all")} <AppIcon name="arrow-right" />
+            </button>
+          </div>
+          <div className="cat-tiles">
+            {fixedCategoryTiles.map(({ category, from }) => (
+              <button className="cat-tile" key={category.id} onClick={() => navigate(`/${locale}/prix-fixe?categorie=${category.id}`)} type="button">
+                <CategoryIcon icon={category.icon} size={34} />
+                <strong>{category.name}</strong>
+                <span>{L("Dès", "From")} {money(from, locale).replace(/[,.]00(?=\s?\$|$)/, "")}</span>
               </button>
             ))}
           </div>
         </section>
       ) : null}
 
-      <section className="home-stats">
-        {heroStats.map((item) => (
-          <div className="home-stat" key={item.label}>
-            <AppIcon className="home-stat-icon" name={item.icon} />
-            <div>
-              <strong>{item.value}</strong>
-              <span>{item.label}</span>
-            </div>
+      {fixedServices.length > 0 ? (
+        <section className="home-block">
+          <div className="home-block-head">
+            <h2>{L("Services populaires", "Popular services")}</h2>
+            <button className="text-link-button" onClick={() => navigate(`/${locale}/prix-fixe`)} type="button">
+              {L("Voir le catalogue", "See the catalogue")} <AppIcon name="arrow-right" />
+            </button>
           </div>
-        ))}
-      </section>
+          <div className="svc-grid">
+            {fixedServices.slice(0, 4).map((service) => {
+              const category = categories.find((entry) => entry.id === service.category_id);
+              return (
+                <ServiceCard
+                  categoryIcon={category?.icon}
+                  categoryName={category?.name}
+                  key={service.id}
+                  locale={locale}
+                  onOpen={() => navigate(`/${locale}/reserver/${service.slug}`)}
+                  service={service}
+                />
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
 
       <section className="panel panel-clean request-home-assistant">
         <SectionIntro

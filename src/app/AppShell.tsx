@@ -13,8 +13,10 @@ import { AppIcon, type AppIconName } from "./AppIcon";
 
 type ShellLink = {
   label: string;
+  sublabel?: string;
   href: string;
   icon: AppIconName;
+  roles?: boolean;
 };
 
 export function AppShell() {
@@ -62,40 +64,61 @@ export function AppShell() {
     };
   }, [session, locale, location.pathname]);
 
+  const L = (fr: string, en: string) => (locale === "en-CA" ? en : fr);
+
   const clientLinks: ShellLink[] = [
-    { label: locale === "en-CA" ? "Dashboard" : "Tableau de bord", href: `/${locale}/app`, icon: "home" },
-    { label: locale === "en-CA" ? "My requests" : "Mes demandes", href: `/${locale}/app/demandes`, icon: "requests" },
-    { label: locale === "en-CA" ? "Fixed-price services" : "Services à prix fixe", href: `/${locale}/prix-fixe`, icon: "tag" },
+    { label: L("Tableau de bord", "Dashboard"), href: `/${locale}/app`, icon: "home" },
+    { label: L("Mes demandes", "My requests"), href: `/${locale}/app/demandes`, icon: "requests" },
+    { label: L("Mes commandes", "My orders"), sublabel: L("services à prix fixes", "fixed-price services"), href: `/${locale}/app/demandes?type=commandes`, icon: "cart" },
+    { label: L("Services à prix fixes", "Fixed-price services"), href: `/${locale}/prix-fixe`, icon: "tag" },
+    { label: "Missions", href: `/${locale}/app/missions`, icon: "briefcase" },
     { label: t(locale, "messages"), href: `/${locale}/app/messages`, icon: "messages" },
-    { label: "Missions", href: `/${locale}/app/missions`, icon: "mission" },
-    { label: locale === "en-CA" ? "Reviews" : "Avis", href: `/${locale}/app/avis`, icon: "reputation" },
-    { label: t(locale, "profile"), href: `/${locale}/app/profil`, icon: "profile" },
-    { label: locale === "en-CA" ? "Settings" : "Paramètres", href: `/${locale}/app/parametres`, icon: "notifications" },
+    { label: L("Avis", "Reviews"), href: `/${locale}/app/avis`, icon: "reputation" },
+    { label: L("Mon profil", "My profile"), href: `/${locale}/app/profil`, icon: "profile" },
+    { label: L("Mes rôles", "My roles"), href: `/${locale}/app/roles`, icon: "provider", roles: true },
+    { label: L("Paramètres", "Settings"), href: `/${locale}/app/parametres`, icon: "settings" },
   ];
 
   const providerLinks: ShellLink[] = [
-    { label: locale === "en-CA" ? "Dashboard" : "Tableau de bord", href: `/${locale}/pro`, icon: "home" },
-    { label: locale === "en-CA" ? "Available requests" : "Demandes disponibles", href: `/${locale}/pro/demandes`, icon: "spark" },
-    { label: locale === "en-CA" ? "My replies" : "Mes réponses", href: `/${locale}/pro/reponses`, icon: "requests" },
-    { label: locale === "en-CA" ? "My missions" : "Mes missions", href: `/${locale}/pro/missions`, icon: "mission" },
+    { label: L("Tableau de bord", "Dashboard"), href: `/${locale}/pro`, icon: "home" },
+    { label: L("Demandes disponibles", "Available requests"), href: `/${locale}/pro/demandes`, icon: "spark" },
+    { label: L("Mes réponses", "My replies"), href: `/${locale}/pro/reponses`, icon: "requests" },
+    { label: L("Mes missions", "My missions"), sublabel: L("prestataire", "provider"), href: `/${locale}/pro/missions`, icon: "briefcase" },
     { label: t(locale, "messages"), href: `/${locale}/pro/messages`, icon: "messages" },
-    { label: locale === "en-CA" ? "Analytics" : "Statistiques", href: `/${locale}/pro/statistiques`, icon: "chart" },
-    { label: locale === "en-CA" ? "Subscription" : "Abonnement", href: `/${locale}/pro/abonnement`, icon: "subscription" },
-    { label: locale === "en-CA" ? "My services" : "Mes services", href: `/${locale}/pro/services`, icon: "requests" },
-    { label: locale === "en-CA" ? "My zones" : "Mes zones", href: `/${locale}/pro/zones`, icon: "mission" },
-    { label: locale === "en-CA" ? "Availability" : "Disponibilités", href: `/${locale}/pro/disponibilites`, icon: "mission" },
-    { label: locale === "en-CA" ? "Reviews" : "Avis", href: `/${locale}/pro/reputation`, icon: "reputation" },
-    { label: t(locale, "profile"), href: `/${locale}/pro/profil`, icon: "profile" },
-    { label: locale === "en-CA" ? "Settings" : "Paramètres", href: `/${locale}/pro/parametres`, icon: "notifications" },
+    { label: L("Mes services", "My services"), href: `/${locale}/pro/services`, icon: "tag" },
+    { label: L("Mes zones", "My zones"), href: `/${locale}/pro/zones`, icon: "location" },
+    { label: L("Disponibilités", "Availability"), href: `/${locale}/pro/disponibilites`, icon: "calendar" },
+    { label: L("Statistiques", "Analytics"), href: `/${locale}/pro/statistiques`, icon: "chart" },
+    { label: L("Abonnement", "Subscription"), href: `/${locale}/pro/abonnement`, icon: "wallet" },
+    { label: L("Avis", "Reviews"), href: `/${locale}/pro/reputation`, icon: "reputation" },
+    { label: L("Mon profil", "My profile"), href: `/${locale}/pro/profil`, icon: "profile" },
+    { label: L("Mes rôles", "My roles"), href: `/${locale}/pro/roles`, icon: "provider", roles: true },
+    { label: L("Paramètres", "Settings"), href: `/${locale}/pro/parametres`, icon: "settings" },
   ];
 
   const publicLinks = [
-    { label: locale === "en-CA" ? "Fixed prices" : "Prix fixes", href: `/${locale}/prix-fixe`, icon: "tag" as const },
-    { label: locale === "en-CA" ? "Find a service" : "Trouver un service", href: `/${locale}/categories`, icon: "search" as const },
-    { label: t(locale, "becomeProvider"), href: `/${locale}/devenir-prestataire`, icon: "provider" as const },
-    { label: locale === "en-CA" ? "Pricing" : "Tarifs", href: `/${locale}/tarifs`, icon: "subscription" as const },
-    { label: locale === "en-CA" ? "Help" : "Aide", href: `/${locale}/aide`, icon: "messages" as const },
+    { label: L("Accueil", "Home"), href: `/${locale}` },
+    { label: L("Demandes", "Requests"), href: `/${locale}/app/demandes?nouvelle=1` },
+    { label: t(locale, "becomeProvider"), href: `/${locale}/devenir-prestataire` },
+    { label: L("Tarifs", "Pricing"), href: `/${locale}/tarifs` },
+    { label: L("Aide", "Help"), href: `/${locale}/aide` },
   ];
+  const servicesMenu = [
+    { label: L("Services à prix fixes", "Fixed-price services"), body: L("Achat immédiat, prix connu d'avance", "Instant booking, known price"), href: `/${locale}/prix-fixe`, icon: "tag" as const },
+    { label: L("Toutes les catégories", "All categories"), body: L("Trouver le bon service", "Find the right service"), href: `/${locale}/categories`, icon: "search" as const },
+    { label: L("Prestataires", "Providers"), body: L("Profils vérifiés près de chez vous", "Verified profiles near you"), href: `/${locale}/prestataires`, icon: "provider" as const },
+    { label: L("Comment ça marche", "How it works"), body: L("Commande ou demande sur mesure", "Order or custom request"), href: `/${locale}/comment-ca-marche`, icon: "spark" as const },
+  ];
+  const [servicesOpen, setServicesOpen] = useState(false);
+  useEffect(() => { setServicesOpen(false); }, [location.pathname]);
+
+  function isLinkActive(href: string) {
+    const [path, query] = href.split("?");
+    if (location.pathname !== path) return false;
+    const current = new URLSearchParams(location.search).get("type") ?? "";
+    const wanted = new URLSearchParams(query ?? "").get("type") ?? "";
+    return current === wanted;
+  }
 
   const mobileLinks = session
     ? isProviderRoute
@@ -126,27 +149,6 @@ export function AppShell() {
   }, [session]);
 
   const activeLinks = activeWorkspace === "provider" ? providerLinks : clientLinks;
-  const activeActor = activeWorkspace === "provider"
-    ? {
-        icon: "provider" as const,
-        title: t(locale, "providerSpace"),
-        subtitle: locale === "en-CA"
-          ? "Lead capture, offers, reputation and subscription leverage."
-          : "Leads, offres, reputation et levier abonnement.",
-        tone: "provider" as const,
-      }
-    : {
-        icon: "profile" as const,
-        title: t(locale, "clientSpace"),
-        subtitle: locale === "en-CA"
-          ? "Requests, offers, missions and client follow-up."
-          : "Demandes, offres, missions et suivi client.",
-        tone: "client" as const,
-      };
-  const switchWorkspaceHref = activeWorkspace === "provider" ? `/${locale}/app` : `/${locale}/pro`;
-  const switchWorkspaceLabel = activeWorkspace === "provider"
-    ? (locale === "en-CA" ? "Switch to client space" : "Passer a l'espace client")
-    : (locale === "en-CA" ? "Switch to provider space" : "Passer a l'espace prestataire");
   const currentProfileHref = activeWorkspace === "provider" ? `/${locale}/pro/profil` : `/${locale}/app/profil`;
   const currentProfileLabel = activeWorkspace === "provider"
     ? (providerProfile?.display_name || t(locale, "providerSpace"))
@@ -230,15 +232,36 @@ export function AppShell() {
               <button aria-label="Fermer" className="icon-button" onClick={() => setMobileMenuOpen(false)} type="button">✕</button>
             </div>
             <nav className="topnav" role="navigation">
-              {publicLinks.map((item) => (
-                <button key={item.href} onClick={() => { navigate(item.href); setMobileMenuOpen(false); }} type="button">
-                  <AppIcon className="button-icon" name={item.icon} />
+              <button className={location.pathname === `/${locale}` ? "topnav-active" : ""} onClick={() => navigate(`/${locale}`)} type="button">
+                <AppIcon className="button-icon topnav-icon" name="home" />
+                {publicLinks[0].label}
+              </button>
+              <div className={servicesOpen ? "topnav-dropdown topnav-dropdown-open" : "topnav-dropdown"} onMouseLeave={() => setServicesOpen(false)}>
+                <button aria-expanded={servicesOpen} className={["/prix-fixe", "/categories", "/prestataires", "/reserver"].some((part) => location.pathname.includes(part)) ? "topnav-active" : ""} onClick={() => setServicesOpen((open) => !open)} onMouseEnter={() => setServicesOpen(true)} type="button">
+                  <AppIcon className="button-icon topnav-icon" name="tag" />
+                  {L("Services", "Services")}
+                  <AppIcon className="button-icon topnav-caret" name="chevron-down" />
+                </button>
+                <div className="topnav-menu" role="menu">
+                  {servicesMenu.map((item) => (
+                    <button key={item.href} onClick={() => { navigate(item.href); setServicesOpen(false); setMobileMenuOpen(false); }} role="menuitem" type="button">
+                      <span className="topnav-menu-icon"><AppIcon name={item.icon} /></span>
+                      <span><strong>{item.label}</strong><small>{item.body}</small></span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {publicLinks.slice(1).map((item) => (
+                <button className={location.pathname === item.href ? "topnav-active" : ""} key={item.href} onClick={() => { navigate(item.href); setMobileMenuOpen(false); }} type="button">
                   {item.label}
                 </button>
               ))}
             </nav>
             <div className="topbar-actions">
               <div className="public-actions">
+                <button aria-label={L("Rechercher", "Search")} className="icon-button" onClick={() => { setMobileMenuOpen(false); navigate(`/${locale}/recherche`); }} type="button">
+                  <AppIcon className="button-icon" name="search" />
+                </button>
                 {cartButton}
                 {langSelect}
                 <button className="ghost-button" onClick={() => { setMobileMenuOpen(false); navigate(`/${locale}/connexion`); }} type="button">{t(locale, "signIn")}</button>
@@ -263,22 +286,6 @@ export function AppShell() {
       <aside className="sidebar" aria-label={locale === "en-CA" ? "Main navigation" : "Navigation principale"}>
         <div className="sidebar-brand">{brandButton}</div>
 
-        <div className="sidebar-role">
-          <span className={`role-badge role-badge-${activeWorkspace}`} title={activeWorkspace === "provider" ? (locale === "en-CA" ? "Provider space" : "Espace prestataire") : (locale === "en-CA" ? "Client space" : "Espace client")}>
-            <AppIcon className="button-icon" name={activeActor.icon} />
-            <span className="role-badge-label">{activeWorkspace === "provider" ? (locale === "en-CA" ? "Provider" : "Prestataire") : "Client"}</span>
-          </span>
-          {isProviderEnabled ? (
-            <button className="sidebar-switch" onClick={() => { navigate(switchWorkspaceHref); setMobileMenuOpen(false); }} title={switchWorkspaceLabel} aria-label={switchWorkspaceLabel} type="button">
-              {switchWorkspaceLabel}
-            </button>
-          ) : (
-            <button className="sidebar-switch" onClick={() => navigate(`/${locale}/pro/activation`)} title={t(locale, "becomeProvider")} aria-label={t(locale, "becomeProvider")} type="button">
-              {t(locale, "becomeProvider")}
-            </button>
-          )}
-        </div>
-
         <nav className="sidebar-nav">
           {activeLinks.map((item) => {
             const isMessages = item.href.endsWith("/messages");
@@ -286,15 +293,19 @@ export function AppShell() {
             return (
               <NavLink
                 key={item.href}
-                className={({ isActive }) => (isActive ? "sidebar-link sidebar-link-active" : "sidebar-link")}
-                end={item.href === `/${locale}/app` || item.href === `/${locale}/pro`}
+                className={isLinkActive(item.href) ? "sidebar-link sidebar-link-active" : "sidebar-link"}
+                end
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label={badge > 0 ? `${item.label} (${badge})` : item.label}
                 title={item.label}
                 to={item.href}
               >
                 <AppIcon className="button-icon" name={item.icon} />
-                <span className="sidebar-link-label">{item.label}</span>
+                <span className="sidebar-link-label">
+                  {item.label}
+                  {item.sublabel ? <small>({item.sublabel})</small> : null}
+                  {item.roles ? <span className="sidebar-role-pill">{isProviderEnabled ? L("Client + Prestataire", "Client + Provider") : "Client"}</span> : null}
+                </span>
                 {badge > 0 ? <span className="sidebar-badge">{badge}</span> : null}
               </NavLink>
             );
@@ -328,6 +339,11 @@ export function AppShell() {
             <AppIcon className="button-icon" name="menu" />
           </button>
           <div className="app-topbar-brand">{brandButton}</div>
+          <div className="role-toggle" role="group" aria-label={L("Rôle actif", "Active role")}>
+            <span className="role-toggle-label">{L("Je suis :", "I am:")}</span>
+            <button aria-pressed={activeWorkspace === "client"} className={activeWorkspace === "client" ? "role-toggle-active" : ""} onClick={() => navigate(`/${locale}/app`)} type="button">Client</button>
+            <button aria-pressed={activeWorkspace === "provider"} className={activeWorkspace === "provider" ? "role-toggle-active" : ""} onClick={() => navigate(isProviderEnabled ? `/${locale}/pro` : `/${locale}/pro/activation`)} type="button">{L("Prestataire", "Provider")}</button>
+          </div>
           <div className="app-topbar-actions">
             {cartButton}
             <button className="icon-button icon-button-search" onClick={() => navigate(`/${locale}/recherche`)} aria-label={locale === "en-CA" ? "Search" : "Recherche"} type="button">

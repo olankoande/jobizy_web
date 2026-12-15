@@ -120,3 +120,80 @@ export function PriceSummary({ preview, locale }: { preview: OrderPreview; local
     </>
   );
 }
+
+const FAVORITES_KEY = "jobizy_favorite_services";
+
+/** Services mis en favori (coeur sur les cartes), gardés sur cet appareil. */
+export function useFavorites() {
+  const [favorites, setFavorites] = useState<string[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(FAVORITES_KEY);
+      return raw ? (JSON.parse(raw) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  function toggle(id: string) {
+    setFavorites((current) => {
+      const next = current.includes(id) ? current.filter((entry) => entry !== id) : [...current, id];
+      window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
+      return next;
+    });
+  }
+  return { favorites, toggle };
+}
+
+/** Carte d'un service à prix fixe : photo, nom, prix de départ, bouton Commander. */
+export function ServiceCard({
+  service,
+  categoryName,
+  categoryIcon,
+  locale,
+  favorite,
+  onToggleFavorite,
+  onOpen,
+}: {
+  service: { id: string; name: string; image_url?: string | null; from_price_cents?: number | null; items_count?: number | null };
+  categoryName?: string;
+  categoryIcon?: string | null;
+  locale: Locale;
+  favorite?: boolean;
+  onToggleFavorite?: () => void;
+  onOpen: () => void;
+}) {
+  const en = locale === "en-CA";
+  const price = service.from_price_cents != null
+    ? new Intl.NumberFormat(en ? "en-CA" : "fr-CA", { style: "currency", currency: "CAD", maximumFractionDigits: service.from_price_cents % 100 === 0 ? 0 : 2 }).format(service.from_price_cents / 100)
+    : null;
+  return (
+    <article className="svc-card">
+      <button aria-label={service.name} className="svc-card-media" onClick={onOpen} type="button">
+        <CatalogImage alt={service.name} icon={categoryIcon} size={44} url={service.image_url} />
+      </button>
+      {onToggleFavorite ? (
+        <button
+          aria-label={favorite ? (en ? "Remove from favourites" : "Retirer des favoris") : (en ? "Add to favourites" : "Ajouter aux favoris")}
+          aria-pressed={favorite}
+          className={favorite ? "svc-card-fav svc-card-fav-on" : "svc-card-fav"}
+          onClick={onToggleFavorite}
+          type="button"
+        >
+          <svg fill={favorite ? "currentColor" : "none"} height="18" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="18"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" /></svg>
+        </button>
+      ) : null}
+      <div className="svc-card-body">
+        <button className="svc-card-name" onClick={onOpen} type="button"><strong>{service.name}</strong></button>
+        <div className="svc-card-meta">
+          {categoryName ? <span>{categoryName}</span> : null}
+          {service.items_count ? <span>{service.items_count} {en ? "options" : "prestations"}</span> : null}
+        </div>
+        <div className="svc-card-foot">
+          {price ? <span className="svc-card-price"><small>{en ? "From" : "Dès"}</small> {price}</span> : <span />}
+          <button className="svc-card-cta" onClick={onOpen} type="button">
+            {en ? "Order" : "Commander"} →
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}

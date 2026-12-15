@@ -10,12 +10,14 @@ import {
   mapPublicProviderSpotlights,
 } from "../../content/marketplaceContent";
 import { SectionIntro } from "../shared/Shared";
+import { CatalogImage, money } from "./FixedShared";
 
 type Audience = "client" | "provider";
 
 export function PublicHomePage() {
   const navigate = useNavigate();
   const { locale, session, services, categories, publicProviders, plans } = useApp();
+  const fixedServices = useMemo(() => services.filter((service) => service?.pricing_mode === "fixed" && (service.items_count ?? 0) > 0), [services]);
   const [audience, setAudience] = useState<Audience>("client");
   const [assistantCategoryId, setAssistantCategoryId] = useState("");
   const [assistantServiceId, setAssistantServiceId] = useState("");
@@ -184,7 +186,10 @@ export function PublicHomePage() {
           </form>
 
           <div className="home-hero-cta">
-            <button className="primary-button" onClick={() => navigate(requestCtaHref)} type="button">
+            <button className="primary-button" onClick={() => navigate(`/${locale}/prix-fixe`)} type="button">
+              {locale === "en-CA" ? "Book at a fixed price" : "Réserver à prix fixe"}
+            </button>
+            <button className="outline-button" onClick={() => navigate(requestCtaHref)} type="button">
               {locale === "en-CA" ? "Post a request" : "Publier une demande"}
             </button>
             <button className="outline-button" onClick={() => navigate(providerCtaHref)} type="button">
@@ -225,6 +230,32 @@ export function PublicHomePage() {
           <span>{locale === "en-CA" ? "And more" : "Et bien plus…"}</span>
         </button>
       </section>
+
+      {fixedServices.length > 0 ? (
+        <section className="panel panel-clean">
+          <SectionIntro
+            eyebrow={locale === "en-CA" ? "Fixed prices" : "Prix fixes"}
+            title={locale === "en-CA" ? "Popular services, price known in advance" : "Services populaires, prix connu d'avance"}
+            aside={<button className="secondary-button" onClick={() => navigate(`/${locale}/prix-fixe`)} type="button">{locale === "en-CA" ? "See the catalogue" : "Voir le catalogue"}</button>}
+          />
+          <div className="fixed-grid">
+            {fixedServices.slice(0, 6).map((service) => (
+              <button className="fixed-card" key={service.id} onClick={() => navigate(`/${locale}/reserver/${service.slug}`)} type="button">
+                <div className="fixed-card-media">
+                  <CatalogImage alt={service.name} icon={categories.find((category) => category.id === service.category_id)?.icon} size={44} url={service.image_url} />
+                </div>
+                <div className="fixed-card-body">
+                  <strong>{service.name}</strong>
+                  <div className="fixed-card-foot">
+                    <span>{service.from_price_cents != null ? (locale === "en-CA" ? "From " : "À partir de ") + money(service.from_price_cents, locale) : ""}</span>
+                    <span className="fixed-card-cta">{locale === "en-CA" ? "Book ›" : "Réserver ›"}</span>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className="home-stats">
         {heroStats.map((item) => (

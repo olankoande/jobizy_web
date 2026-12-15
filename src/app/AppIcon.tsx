@@ -20,7 +20,9 @@ export type AppIconName =
   | "wrench"
   | "wallet"
   | "bolt"
-  | "chart";
+  | "chart"
+  | "cart"
+  | "tag";
 
 export function AppIcon({
   name,
@@ -87,5 +89,9 @@ export function AppIcon({
       return <svg {...commonProps}><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" /></svg>;
     case "chart":
       return <svg {...commonProps}><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" /></svg>;
+    case "cart":
+      return <svg {...commonProps}><circle cx="9" cy="20" r="1.3" /><circle cx="18" cy="20" r="1.3" /><path d="M2.5 3.5h2.8l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.2a1.6 1.6 0 0 0 1.6-1.2l1.6-6.8H6.4" /></svg>;
+    case "tag":
+      return <svg {...commonProps}><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l7.9 7.9a1.4 1.4 0 0 1 0 2l-6.6 6.6a1.4 1.4 0 0 1-2 0z" /><circle cx="8.3" cy="8.3" r="1.4" /></svg>;
   }
 }

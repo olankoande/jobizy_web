@@ -52,6 +52,17 @@ if (!_configuredApiUrl && import.meta.env.PROD) {
 }
 const DEFAULT_API_BASE_URL = _configuredApiUrl || "http://localhost:3001/api/v1";
 
+/** Les images du catalogue sont servies par le backend : "/api/v1/media/..." devient une URL absolue. */
+export function mediaUrl(url?: string | null) {
+  if (!url) return null;
+  if (!url.startsWith("/")) return url;
+  try {
+    return new URL(url, new URL(DEFAULT_API_BASE_URL).origin).toString();
+  } catch {
+    return url;
+  }
+}
+
 type RequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;

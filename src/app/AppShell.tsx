@@ -7,6 +7,7 @@ import { CookieConsent } from "../components/CookieConsent";
 import { InstallPrompt } from "../components/InstallPrompt";
 import { SkeletonBlock } from "../pages/shared/Shared";
 import { getConversations } from "../lib/api";
+import { cartCount, useCart } from "../lib/cart";
 import { useApp } from "./AppProvider";
 import { AppIcon, type AppIconName } from "./AppIcon";
 
@@ -25,6 +26,8 @@ export function AppShell() {
   const isProviderRoute = location.pathname.startsWith(`/${locale}/pro`);
   const activeWorkspace = isProviderRoute ? "provider" : "client";
   const isPublic = !session;
+  const cart = useCart();
+  const itemsInCart = cartCount(cart);
   const unreadCount = notifications.filter((item) => !item.is_read).length;
   const [messagesUnread, setMessagesUnread] = useState(0);
 
@@ -62,6 +65,7 @@ export function AppShell() {
   const clientLinks: ShellLink[] = [
     { label: locale === "en-CA" ? "Dashboard" : "Tableau de bord", href: `/${locale}/app`, icon: "home" },
     { label: locale === "en-CA" ? "My requests" : "Mes demandes", href: `/${locale}/app/demandes`, icon: "requests" },
+    { label: locale === "en-CA" ? "Fixed-price services" : "Services à prix fixe", href: `/${locale}/prix-fixe`, icon: "tag" },
     { label: t(locale, "messages"), href: `/${locale}/app/messages`, icon: "messages" },
     { label: "Missions", href: `/${locale}/app/missions`, icon: "mission" },
     { label: locale === "en-CA" ? "Reviews" : "Avis", href: `/${locale}/app/avis`, icon: "reputation" },
@@ -86,6 +90,7 @@ export function AppShell() {
   ];
 
   const publicLinks = [
+    { label: locale === "en-CA" ? "Fixed prices" : "Prix fixes", href: `/${locale}/prix-fixe`, icon: "tag" as const },
     { label: locale === "en-CA" ? "Find a service" : "Trouver un service", href: `/${locale}/categories`, icon: "search" as const },
     { label: t(locale, "becomeProvider"), href: `/${locale}/devenir-prestataire`, icon: "provider" as const },
     { label: locale === "en-CA" ? "Pricing" : "Tarifs", href: `/${locale}/tarifs`, icon: "subscription" as const },
@@ -191,6 +196,19 @@ export function AppShell() {
     </>
   );
 
+  const cartButton = (
+    <button
+      aria-label={itemsInCart > 0 ? (locale === "en-CA" ? `Cart (${itemsInCart})` : `Panier (${itemsInCart})`) : (locale === "en-CA" ? "Cart" : "Panier")}
+      className="icon-button icon-button-badge"
+      onClick={() => { setMobileMenuOpen(false); navigate(`/${locale}/panier`); }}
+      title={locale === "en-CA" ? "Cart" : "Panier"}
+      type="button"
+    >
+      <AppIcon className="button-icon" name="cart" />
+      {itemsInCart > 0 ? <span className="icon-badge">{itemsInCart}</span> : null}
+    </button>
+  );
+
   if (isPublic) {
     return (
       <div className="site-shell site-shell-public">
@@ -221,6 +239,7 @@ export function AppShell() {
             </nav>
             <div className="topbar-actions">
               <div className="public-actions">
+                {cartButton}
                 {langSelect}
                 <button className="ghost-button" onClick={() => { setMobileMenuOpen(false); navigate(`/${locale}/connexion`); }} type="button">{t(locale, "signIn")}</button>
                 <button className="primary-button" onClick={() => { setMobileMenuOpen(false); navigate(`/${locale}/inscription`); }} type="button">{t(locale, "signUp")}</button>
@@ -310,6 +329,7 @@ export function AppShell() {
           </button>
           <div className="app-topbar-brand">{brandButton}</div>
           <div className="app-topbar-actions">
+            {cartButton}
             <button className="icon-button icon-button-search" onClick={() => navigate(`/${locale}/recherche`)} aria-label={locale === "en-CA" ? "Search" : "Recherche"} type="button">
               <AppIcon className="button-icon" name="search" />
             </button>

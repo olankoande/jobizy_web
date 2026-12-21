@@ -259,6 +259,8 @@ const NOTIFICATION_TITLES: Record<string, [fr: string, en: string]> = {
   fixed_order_expired: ["Commande expirée", "Order expired"],
   order_refunded: ["Remboursement effectué", "Refund issued"],
   payout_sent: ["Versement envoyé", "Payout sent"],
+  payouts_enabled: ["Versements activés", "Payouts enabled"],
+  payouts_restricted: ["Versements suspendus", "Payouts paused"],
   invoice_available: ["Facture disponible", "Invoice available"],
   request_publication_payment_succeeded: ["Paiement de publication reçu", "Posting payment received"],
   request_publication_payment_failed: ["Paiement de publication refusé", "Posting payment failed"],

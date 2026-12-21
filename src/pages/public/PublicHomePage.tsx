@@ -55,9 +55,9 @@ export function PublicHomePage() {
         { step: "03", title: "Compare and choose", body: "Pick the best fit with messaging, reviews and a more confident decision flow." },
       ]
     : [
-        { step: "01", title: "Decrivez votre besoin", body: "Un formulaire guide transforme votre besoin en brief clair pour les prestataires." },
-        { step: "02", title: "Recevez des offres", body: "Obtenez des reponses avec prix, delai, signaux de confiance et contexte local." },
-        { step: "03", title: "Comparez et choisissez", body: "Selectionnez le meilleur profil avec messagerie, avis et une decision plus simple." },
+        { step: "01", title: "Décrivez votre besoin", body: "Un formulaire guide transforme votre besoin en brief clair pour les prestataires." },
+        { step: "02", title: "Recevez des offres", body: "Obtenez des réponses avec prix, délai, signaux de confiance et contexte local." },
+        { step: "03", title: "Comparez et choisissez", body: "Sélectionnez le meilleur profil avec messagerie, avis et une décision plus simple." },
       ];
 
   const providerSteps = locale === "en-CA"
@@ -68,8 +68,8 @@ export function PublicHomePage() {
       ]
     : [
         { step: "01", title: "Activez votre espace prestataire", body: "Un seul compte suffit pour ouvrir votre profil, vos services et vos zones." },
-        { step: "02", title: "Recevez des demandes ciblees", body: "Jobizy fait remonter les bonnes demandes locales plutot que des leads generiques." },
-        { step: "03", title: "Repondez et developpez", body: "Envoyez vos offres rapidement, accumulez des preuves et upgradez au bon moment." },
+        { step: "02", title: "Recevez des demandes ciblées", body: "Jobizy fait remonter les bonnes demandes locales plutôt que des contacts peu pertinents." },
+        { step: "03", title: "Répondez et développez", body: "Envoyez vos offres rapidement, accumulez des preuves et upgradez au bon moment." },
       ];
 
   const differentiators = locale === "en-CA"
@@ -80,10 +80,10 @@ export function PublicHomePage() {
         { title: "Business opportunity", body: "Providers get new qualified demand and a clearer reason to join early." },
       ]
     : [
-        { title: "Rapide", body: "Publiez une demande en quelques minutes et passez plus vite du besoin a la premiere offre." },
-        { title: "Comparaison facile", body: "Comparez prix, delais, notes et qualite du profil sans multiplier les echanges." },
-        { title: "Confiance", body: "Prestataires verifies, avis visibles et parcours plus clair reduisent l'hesitation." },
-        { title: "Opportunite business", body: "Les prestataires accedent a une demande qualifiee et voient vite l'interet de s'inscrire." },
+        { title: "Rapide", body: "Publiez une demande en quelques minutes et passez plus vite du besoin à la première offre." },
+        { title: "Comparaison facile", body: "Comparez prix, délais, notes et qualité du profil sans multiplier les échanges." },
+        { title: "Confiance", body: "Prestataires vérifiés, avis visibles et parcours plus clair réduisent l'hésitation." },
+        { title: "Des clients près de chez vous", body: "Les prestataires accèdent à une demande qualifiée et voient vite l'intérêt de s'inscrire." },
       ];
 
   const securityPoints = locale === "en-CA"
@@ -95,8 +95,8 @@ export function PublicHomePage() {
         "Reliable support",
       ]
     : [
-        "Profils prestataires verifies",
-        "Donnees de compte protegees",
+        "Profils prestataires vérifiés",
+        "Données de compte protégées",
         "Systeme d'avis visible",
         "Paiement hors plateforme libre",
         "Support fiable",
@@ -110,9 +110,9 @@ export function PublicHomePage() {
         { value: "4.9/5", label: "average satisfaction" },
       ]
     : [
-        { value: `${Math.max(36, featuredServices.length * 9)}+`, label: "demandes publiees" },
+        { value: `${Math.max(36, featuredServices.length * 9)}+`, label: "demandes publiées" },
         { value: `${Math.max(18, providerSpotlights.length * 8)}+`, label: "prestataires actifs" },
-        { value: "92%", label: "taux de reponse" },
+        { value: "92%", label: "taux de réponse" },
         { value: "4.9/5", label: "satisfaction moyenne" },
       ];
 
@@ -231,13 +231,13 @@ export function PublicHomePage() {
           eyebrow={locale === "en-CA" ? "Request assistant" : "Assistant de demande"}
           title={locale === "en-CA" ? "Start a request from the homepage" : "Commencez une demande depuis la page d'accueil"}
           body={locale === "en-CA"
-            ? "Capture the essential details first, then continue in the full guided wizard."
-            : "Saisissez l'essentiel ici, puis poursuivez dans le wizard complet de creation de demande."}
+            ? "Capture the essential details first, then continue in the full guided form."
+            : "Saisissez l'essentiel ici, puis poursuivez dans le formulaire complet de demande."}
         />
         <div className="request-home-assistant-grid">
           <div className="form-grid form-grid-pro">
             <label>
-              <span>{locale === "en-CA" ? "Category" : "Categorie"}</span>
+              <span>{locale === "en-CA" ? "Category" : "Catégorie"}</span>
               <select onChange={(event) => setAssistantCategoryId(event.target.value)} value={assistantCategoryId}>
                 {categories.slice(0, 12).map((category) => (
                   <option key={category.id} value={category.id}>
@@ -271,7 +271,7 @@ export function PublicHomePage() {
               <span>{locale === "en-CA" ? "What do you need?" : "Quel est votre besoin ?"}</span>
               <textarea
                 onChange={(event) => setAssistantNeed(event.target.value)}
-                placeholder={locale === "en-CA" ? "Example: I need a fast repair this week for a leaking sink." : "Exemple : j'ai besoin d'une reparation rapide cette semaine pour une fuite sous l'evier."}
+                placeholder={locale === "en-CA" ? "Example: I need a fast repair this week for a leaking sink." : "Exemple : j'ai besoin d'une réparation rapide cette semaine pour une fuite sous l'évier."}
                 value={assistantNeed}
               />
             </label>
@@ -279,11 +279,11 @@ export function PublicHomePage() {
           <aside className="assistant-card assistant-card-action">
             <div className="assistant-card-head">
               <div>
-                <strong>{locale === "en-CA" ? "Live summary" : "Resume en direct"}</strong>
+                <strong>{locale === "en-CA" ? "Live summary" : "Résumé en direct"}</strong>
                 <p>
                   {locale === "en-CA"
-                    ? "The full wizard will help you refine schedule, budget and details before publishing."
-                    : "Le wizard complet vous aidera ensuite a preciser le delai, le budget et les details avant publication."}
+                    ? "The full form will help you refine schedule, budget and details before publishing."
+                    : "Le formulaire complet vous aidera ensuite à préciser le délai, le budget et les détails avant publication."}
                 </p>
               </div>
             </div>
@@ -345,7 +345,7 @@ export function PublicHomePage() {
           body={locale === "en-CA"
             ? "Browse by category to find the right service quickly."
             : "Parcourez les catégories pour trouver rapidement le bon service."}
-          aside={<button className="ghost-button" onClick={() => navigate(`/${locale}/categories`)} type="button">{locale === "en-CA" ? "See all categories" : "Voir toutes les categories"}</button>}
+          aside={<button className="ghost-button" onClick={() => navigate(`/${locale}/categories`)} type="button">{locale === "en-CA" ? "See all categories" : "Voir toutes les catégories"}</button>}
         />
         <div className="category-feature-grid">
           {featuredCategories.map((category) => (
@@ -355,9 +355,9 @@ export function PublicHomePage() {
                   <CategoryIcon icon={category.icon} size={22} />
                 </span>
                 <strong>{category.marketing_title || category.name}</strong>
-                <p>{category.marketing_subtitle || category.description || (locale === "en-CA" ? "Popular local category." : "Categorie locale populaire.")}</p>
+                <p>{category.marketing_subtitle || category.description || (locale === "en-CA" ? "Popular local category." : "Catégorie locale populaire.")}</p>
                 <button className="text-link-button" onClick={() => navigate(`/${locale}/categories`)} type="button">
-                  {locale === "en-CA" ? "Explore this category" : "Explorer cette categorie"}
+                  {locale === "en-CA" ? "Explore this category" : "Explorer cette catégorie"}
                 </button>
               </div>
             </article>
@@ -406,7 +406,7 @@ export function PublicHomePage() {
                 <div className="card-meta">
                   <span>{provider.city}</span>
                   <span>{provider.jobs} {locale === "en-CA" ? "missions" : "missions"}</span>
-                  <span className="status-chip">{locale === "en-CA" ? "Verified" : "Verifie"}</span>
+                  <span className="status-chip">{locale === "en-CA" ? "Verified" : "Vérifié"}</span>
                 </div>
                 <p>{provider.response}</p>
               </div>
@@ -442,7 +442,7 @@ export function PublicHomePage() {
       <section className="panel panel-clean" id="tarifs">
         <SectionIntro
           eyebrow={locale === "en-CA" ? "Provider pricing" : "Abonnements prestataire"}
-          title={locale === "en-CA" ? "Grow your activity with Jobizy" : "Developpez votre activite avec Jobizy"}
+          title={locale === "en-CA" ? "Grow your activity with Jobizy" : "Développez votre activité avec Jobizy"}
           body={locale === "en-CA"
             ? "Pick the plan that matches your activity."
             : "Choisissez le plan qui correspond à votre activité."}
@@ -460,9 +460,9 @@ export function PublicHomePage() {
                 <small>/{intervalLabel(locale, plan.billing_interval)}</small>
               </div>
               <div className="feature-list-inline">
-                <span>{locale === "en-CA" ? "Replies" : "Reponses"}: {plan.response_limit ?? (locale === "en-CA" ? "Unlimited" : "Illimitees")}</span>
-                <span>{locale === "en-CA" ? "Priority" : "Priorite"}: {plan.priority_level}</span>
-                <span>{locale === "en-CA" ? "Visibility boost" : "Visibilite renforcee"}</span>
+                <span>{locale === "en-CA" ? "Replies" : "Réponses"}: {plan.response_limit ?? (locale === "en-CA" ? "Unlimited" : "Illimitées")}</span>
+                <span>{locale === "en-CA" ? "Priority" : "Priorité"}: {plan.priority_level}</span>
+                <span>{locale === "en-CA" ? "Visibility boost" : "Visibilité renforcée"}</span>
               </div>
               <button className="primary-button" onClick={() => navigate(providerCtaHref)} type="button">
                 {locale === "en-CA" ? "Activate provider space" : "Activer mon espace prestataire"}
@@ -474,7 +474,7 @@ export function PublicHomePage() {
 
       <section className="panel panel-clean">
         <SectionIntro
-          eyebrow={locale === "en-CA" ? "Security and trust" : "Securite et confiance"}
+          eyebrow={locale === "en-CA" ? "Security and trust" : "Sécurité et confiance"}
           title={locale === "en-CA" ? "Your safety and peace of mind" : "Votre sécurité et votre tranquillité d'esprit"}
         />
         <div className="trust-grid">
@@ -504,12 +504,12 @@ export function PublicHomePage() {
       <section className="panel panel-clean final-cta-panel">
         <div className="section-head">
           <div>
-            <p className="eyebrow">{locale === "en-CA" ? "Ready to act?" : "Pret a agir ?"}</p>
-            <h2>{locale === "en-CA" ? "Need a provider quickly or ready to offer your services?" : "Besoin d'un prestataire rapidement ou pret a proposer vos services ?"}</h2>
+            <p className="eyebrow">{locale === "en-CA" ? "Ready to act?" : "Prêt a agir ?"}</p>
+            <h2>{locale === "en-CA" ? "Need a provider quickly or ready to offer your services?" : "Besoin d'un prestataire rapidement ou prêt à proposer vos services ?"}</h2>
             <p className="section-copy">
               {locale === "en-CA"
                 ? "Choose the path that matches your goal and move into the right funnel."
-                : "Choisissez le parcours qui correspond a votre objectif et entrez dans le bon tunnel."}
+                : "Choisissez le parcours qui correspond à votre objectif pour commencer."}
             </p>
           </div>
         </div>

@@ -34,8 +34,8 @@ export function ClientSettingsPage() {
     <section className="stack stack-xl">
       <section className="panel panel-clean">
         <SectionIntro
-          eyebrow={locale === "en-CA" ? "Settings" : "Parametres"}
-          title={locale === "en-CA" ? "Keep notifications, security and privacy easy to manage" : "Garder notifications, securite et confidentialite faciles a gerer"}
+          eyebrow={locale === "en-CA" ? "Settings" : "Paramètres"}
+          title={locale === "en-CA" ? "Keep notifications, security and privacy easy to manage" : "Garder notifications, sécurité et confidentialité faciles à gérer"}
           body={locale === "en-CA" ? "Manage your notifications and account preferences." : "Gérez vos notifications et les préférences de votre compte."}
           aside={
             <div className="button-group">
@@ -50,8 +50,8 @@ export function ClientSettingsPage() {
         />
         <div className="hero-panel">
           <StatCard label={locale === "en-CA" ? "Unread notifications" : "Notifications non lues"} tone="info" value={String(notifications.filter((item) => !item.is_read).length)} />
-          <StatCard label={locale === "en-CA" ? "Email verified" : "Email verifie"} tone="trust" value={session?.user.email_verified_at ? (locale === "en-CA" ? "Yes" : "Oui") : (locale === "en-CA" ? "No" : "Non")} />
-          <StatCard label={locale === "en-CA" ? "Phone number" : "Telephone"} tone="support" value={session?.user.phone || "-"} />
+          <StatCard label={locale === "en-CA" ? "Email verified" : "Email vérifié"} tone="trust" value={session?.user.email_verified_at ? (locale === "en-CA" ? "Yes" : "Oui") : (locale === "en-CA" ? "No" : "Non")} />
+          <StatCard label={locale === "en-CA" ? "Phone number" : "Téléphone"} tone="support" value={session?.user.phone || "-"} />
         </div>
       </section>
 
@@ -59,7 +59,7 @@ export function ClientSettingsPage() {
         <article className="panel panel-clean">
           <SectionIntro
             eyebrow={locale === "en-CA" ? "Notifications" : "Notifications"}
-            title={locale === "en-CA" ? "Delivery preferences" : "Preferences de diffusion"}
+            title={locale === "en-CA" ? "Delivery preferences" : "Préférences de diffusion"}
           />
           {preferences ? (
             <div className="toggle-grid">
@@ -75,17 +75,17 @@ export function ClientSettingsPage() {
 
         <article className="panel panel-clean">
           <SectionIntro
-            eyebrow={locale === "en-CA" ? "Security" : "Securite"}
+            eyebrow={locale === "en-CA" ? "Security" : "Sécurité"}
             title={locale === "en-CA" ? "Account protection" : "Protection du compte"}
           />
           <div className="stack">
             <article className="list-card">
               <strong>{locale === "en-CA" ? "Password" : "Mot de passe"}</strong>
-              <p>{locale === "en-CA" ? "Password change flow can be added here next. For now, keep account info updated and use a strong password." : "Le changement de mot de passe peut etre branche ici ensuite. Pour l'instant, gardez vos infos a jour et utilisez un mot de passe fort."}</p>
+              <p>{locale === "en-CA" ? "Password change flow can be added here next. For now, keep account info updated and use a strong password." : "Le changement de mot de passe peut être branche ici ensuite. Pour l'instant, gardez vos infos à jour et utilisez un mot de passe fort."}</p>
             </article>
             <article className="list-card">
               <strong>{locale === "en-CA" ? "Privacy" : "Confidentialite"}</strong>
-              <p>{locale === "en-CA" ? "Your activity history and notifications remain tied to your account for request follow-up." : "Votre historique d'activite et vos notifications restent lies au compte pour le suivi des demandes."}</p>
+              <p>{locale === "en-CA" ? "Your activity history and notifications remain tied to your account for request follow-up." : "Votre historique d'activité et vos notifications restent liés au compte pour le suivi des demandes."}</p>
             </article>
           </div>
         </article>
@@ -94,7 +94,7 @@ export function ClientSettingsPage() {
       <section className="panel panel-clean">
         <SectionIntro
           eyebrow={locale === "en-CA" ? "Recent notifications" : "Notifications recentes"}
-          title={locale === "en-CA" ? "Last updates tied to your requests" : "Dernieres mises a jour liees a vos demandes"}
+          title={locale === "en-CA" ? "Last updates tied to your requests" : "Dernières mises à jour liées à vos demandes"}
         />
         <div className="stack">
           {notifications.length === 0 ? (
@@ -124,7 +124,7 @@ export function ClientSettingsPage() {
         <SectionIntro
           eyebrow={locale === "en-CA" ? "Referral program" : "Programme de parrainage"}
           title={locale === "en-CA" ? "Invite a friend to Jobizy" : "Invitez un ami sur Jobizy"}
-          body={locale === "en-CA" ? "Your referral is validated once your friend publishes their first request." : "Votre filleul est valide des qu'il publie sa premiere demande."}
+          body={locale === "en-CA" ? "Your referral is validated once your friend publishes their first request." : "Votre filleul est valide des qu'il publie sa première demande."}
         />
         <div className="hero-panel">
           <StatCard label={locale === "en-CA" ? "Invited" : "Invites"} tone="info" value={String(referral?.total ?? 0)} />

@@ -127,7 +127,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
               ))}
             </ul>
             <div className="hero-trust">
-              <span className="status-chip status-chip-success">{locale === "en-CA" ? "Verified profiles" : "Profils verifies"}</span>
+              <span className="status-chip status-chip-success">{locale === "en-CA" ? "Verified profiles" : "Profils vérifiés"}</span>
               <span className="status-chip">{t(locale, "verifiedProviders")}</span>
               <span className="status-chip">{locale === "en-CA" ? "Local city coverage" : "Couverture locale par ville"}</span>
             </div>
@@ -179,7 +179,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
                 <>
                   <label>
                     <span>{t(locale, "firstName")}</span>
-                    <input onChange={(event) => setFirstName(event.target.value)} placeholder={locale === "en-CA" ? "First name" : "Prenom"} required value={firstName} />
+                    <input onChange={(event) => setFirstName(event.target.value)} placeholder={locale === "en-CA" ? "First name" : "Prénom"} required value={firstName} />
                   </label>
                   <label>
                     <span>{t(locale, "lastName")}</span>

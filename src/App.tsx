@@ -37,6 +37,7 @@ const ProviderAnalyticsPage = lazy(async () => ({ default: (await import("./page
 const ProviderQuotesPage = lazy(async () => ({ default: (await import("./pages/provider/ProviderQuotesPage")).ProviderQuotesPage }));
 const ProviderRequestsPage = lazy(async () => ({ default: (await import("./pages/provider/ProviderRequestsPage")).ProviderRequestsPage }));
 const ProviderReputationPage = lazy(async () => ({ default: (await import("./pages/provider/ProviderReputationPage")).ProviderReputationPage }));
+const ProviderPayoutsPage = lazy(async () => ({ default: (await import("./pages/provider/ProviderPayoutsPage")).ProviderPayoutsPage }));
 const ProviderSettingsPage = lazy(async () => ({ default: (await import("./pages/provider/ProviderSettingsPage")).ProviderSettingsPage }));
 const ProviderAvailabilityPage = lazy(async () => ({ default: (await import("./pages/provider/ProviderAvailabilityPage")).ProviderAvailabilityPage }));
 const ProviderServicesPage = lazy(async () => ({ default: (await import("./pages/provider/ProviderServicesPage")).ProviderServicesPage }));
@@ -57,22 +58,21 @@ function RouteFallback() {
 function NotFound() {
   const parts = window.location.pathname.split("/").filter(Boolean);
   const locale = parts[0] === "en-CA" ? "en-CA" : "fr-CA";
+  const en = locale === "en-CA";
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "60vh", gap: "1rem", textAlign: "center", padding: "2rem" }}>
-      <strong style={{ fontSize: "1.1rem" }}>
-        {locale === "en-CA" ? "Page not found" : "Page introuvable"}
-      </strong>
-      <p style={{ color: "#6b7280", fontSize: "0.9rem", maxWidth: "360px" }}>
-        {locale === "en-CA"
-          ? "This link may be expired or incorrect. You can return to the home page."
-          : "Ce lien est peut-être expiré ou incorrect. Vous pouvez retourner à l'accueil."}
+    <div className="not-found">
+      <span className="not-found-code" aria-hidden="true">404</span>
+      <h1>{en ? "Page not found" : "Page introuvable"}</h1>
+      <p>
+        {en
+          ? "This link may be expired or incorrect. Here are a few places to pick up where you left off."
+          : "Ce lien est peut-être expiré ou incorrect. Voici quelques endroits pour reprendre là où vous en étiez."}
       </p>
-      <a
-        href={`/${locale}`}
-        style={{ background: "var(--accent, #2f8cab)", color: "#fff", borderRadius: "0.5rem", padding: "0.6rem 1.2rem", textDecoration: "none", fontSize: "0.9rem" }}
-      >
-        {locale === "en-CA" ? "Back to home" : "Retour à l'accueil"}
-      </a>
+      <div className="cta-row">
+        <a className="primary-button" href={`/${locale}`}>{en ? "Back to home" : "Retour à l'accueil"}</a>
+        <a className="secondary-button" href={`/${locale}/prix-fixe`}>{en ? "Browse services" : "Voir les services"}</a>
+        <a className="ghost-button" href={`/${locale}/aide`}>{en ? "Help center" : "Centre d'aide"}</a>
+      </div>
     </div>
   );
 }
@@ -205,6 +205,8 @@ export default function App() {
               <Route path="pro/statistiques" element={<ProviderAnalyticsPage />} />
               <Route path="pro/reputation" element={<ProviderReputationPage />} />
               <Route path="pro/parametres" element={<ProviderSettingsPage />} />
+              <Route path="pro/versements" element={<ProviderPayoutsPage />} />
+              <Route path="pro/notifications" element={<ClientNotificationsPage />} />
               <Route path="pro/roles" element={<RolesPage />} />
             </Route>
 

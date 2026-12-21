@@ -56,9 +56,9 @@ export function PricingPage() {
         "Messaging, quote comparison and mission follow-up stay centralized in the app.",
       ]
     : [
-        "Les clients publient gratuitement et recoivent des offres indicatives de prestataires.",
-        "Le reglement de la prestation se fait directement entre client et prestataire hors Jobizy.",
-        "La messagerie, la comparaison des offres et le suivi de mission restent centralises dans l'application.",
+        "Les clients publient gratuitement et reçoivent des offres indicatives de prestataires.",
+        "Le règlement de la prestation se fait directement entre client et prestataire hors Jobizy.",
+        "La messagerie, la comparaison des offres et le suivi de mission restent centralisés dans l'application.",
       ];
 
   return (

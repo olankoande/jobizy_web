@@ -39,7 +39,7 @@ export function CategoriesPage() {
           <article className="metric-card metric-card-trust">
             <span>{locale === "en-CA" ? "Services" : "Services"}</span>
             <strong>{services.length}</strong>
-            <small>{locale === "en-CA" ? "concrete entry points for clients" : "points d'entree concrets pour les clients"}</small>
+            <small>{locale === "en-CA" ? "concrète entry points for clients" : "points d'entrée concrets pour les clients"}</small>
           </article>
         </div>
       </section>
@@ -58,14 +58,14 @@ export function CategoriesPage() {
                   <strong>{category.marketing_title || category.name}</strong>
                   <span className="status-chip status-chip-success">{relatedServices.length} {locale === "en-CA" ? "services" : "services"}</span>
                 </div>
-                <p>{category.marketing_subtitle || category.description || (locale === "en-CA" ? "Local services organized around real customer needs." : "Des services locaux organises autour de vrais besoins clients.")}</p>
+                <p>{category.marketing_subtitle || category.description || (locale === "en-CA" ? "Local services organized around real customer needs." : "Des services locaux organisés autour de vrais besoins clients.")}</p>
                 <div className="chip-row">
                   {relatedServices.slice(0, 4).map((item) => (
                     <span className="status-chip" key={item.id}>{item.marketing_title || item.name}</span>
                   ))}
                 </div>
                 <button className="text-link-button" onClick={() => navigate(`/${locale}/services`)} type="button">
-                  {locale === "en-CA" ? "Explore this category" : "Explorer cette categorie"}
+                  {locale === "en-CA" ? "Explore this category" : "Explorer cette catégorie"}
                 </button>
               </div>
             </article>
@@ -78,7 +78,7 @@ export function CategoriesPage() {
           eyebrow={locale === "en-CA" ? "Popular entry points" : "Entrees populaires"}
           title={locale === "en-CA"
             ? "Show services that make the request feel easier to start"
-            : "Mettre en avant des services qui rendent la demande plus simple a lancer"}
+            : "Mettre en avant des services qui rendent la demande plus simple à lancer"}
         />
         <div className="subcategory-visual-grid">
           {services.slice(0, 9).map((service) => {
@@ -93,9 +93,9 @@ export function CategoriesPage() {
                     </span>
                     <strong>{service.marketing_title || service.name}</strong>
                   </div>
-                  <p>{service.description || (locale === "en-CA" ? "A practical entry point designed to make provider comparison easier." : "Une entree pratique pensee pour simplifier la comparaison des prestataires.")}</p>
+                  <p>{service.description || (locale === "en-CA" ? "A practical entry point designed to make provider comparison easier." : "Une entrée pratique pensee pour simplifier la comparaison des prestataires.")}</p>
                   <div className="chip-row">
-                    <span className="status-chip status-chip-muted">{relatedCategory?.name || (locale === "en-CA" ? "Service category" : "Categorie de service")}</span>
+                    <span className="status-chip status-chip-muted">{relatedCategory?.name || (locale === "en-CA" ? "Service category" : "Catégorie de service")}</span>
                   </div>
                 </div>
               </article>
@@ -107,7 +107,7 @@ export function CategoriesPage() {
       <section className="panel panel-clean">
         <SectionIntro
           eyebrow={locale === "en-CA" ? "Coverage" : "Couverture"}
-          title={locale === "en-CA" ? "Local categories work better when city coverage is visible" : "Les categories locales convertissent mieux quand la couverture ville est visible"}
+          title={locale === "en-CA" ? "Local categories work better when city coverage is visible" : "Les catégories locales convertissent mieux quand la couverture ville est visible"}
         />
         <div className="spotlight-text-grid">
           {featuredCities.map((city) => (
@@ -125,7 +125,7 @@ export function CategoriesPage() {
       <section className="panel panel-clean final-cta-panel">
         <SectionIntro
           eyebrow={locale === "en-CA" ? "Next step" : "Suite"}
-          title={locale === "en-CA" ? "Found the right category? Turn it into a qualified request." : "Vous avez trouve la bonne categorie ? Transformez-la en demande qualifiee."}
+          title={locale === "en-CA" ? "Found the right category? Turn it into a qualified request." : "Vous avez trouve la bonne catégorie ? Transformez-la en demande qualifiée."}
         />
         <div className="cta-row">
           <button className="primary-button" onClick={() => navigate(requestCtaHref)} type="button">{locale === "en-CA" ? "Post a request" : "Publier une demande"}</button>

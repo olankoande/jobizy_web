@@ -32,7 +32,11 @@ export type AppIconName =
   | "briefcase"
   | "filter"
   | "plus"
-  | "settings";
+  | "settings"
+  | "close"
+  | "alert"
+  | "info"
+  | "inbox";
 
 export function AppIcon({
   name,
@@ -123,5 +127,13 @@ export function AppIcon({
       return <svg {...commonProps}><path d="M12 5v14" /><path d="M5 12h14" /></svg>;
     case "settings":
       return <svg {...commonProps}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>;
+    case "close":
+      return <svg {...commonProps}><path d="M6 6l12 12" /><path d="M18 6 6 18" /></svg>;
+    case "alert":
+      return <svg {...commonProps}><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5" /><path d="M12 16.5h.01" /></svg>;
+    case "info":
+      return <svg {...commonProps}><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5" /><path d="M12 7.5h.01" /></svg>;
+    case "inbox":
+      return <svg {...commonProps}><path d="M4 13.5 6.5 5h11l2.5 8.5" /><path d="M4 13.5V19h16v-5.5h-5a3 3 0 0 1-6 0Z" /></svg>;
   }
 }

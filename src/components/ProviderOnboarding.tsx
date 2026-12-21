@@ -82,97 +82,50 @@ export function ProviderOnboarding({ locale, providerProfile, hasServices, hasZo
   const nextStep = steps.find((s) => !s.done);
 
   return (
-    <section
-      style={{
-        border: "1px solid rgba(47,140,171,0.22)",
-        borderRadius: "var(--radius-lg)",
-        background: "linear-gradient(135deg, rgba(47,140,171,0.05) 0%, rgba(242,106,33,0.04) 100%)",
-        padding: "1.25rem 1.5rem",
-      }}
-    >
-      {/* Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem", marginBottom: "1rem", flexWrap: "wrap" }}>
+    <section className="onboarding-card" aria-label={fr ? "Démarrage" : "Getting started"}>
+      <div className="onboarding-head">
         <div>
-          <p className="eyebrow" style={{ marginBottom: "0.2rem" }}>
-            {fr ? "Démarrage" : "Getting started"}
-          </p>
-          <strong style={{ fontSize: "1rem" }}>
+          <p className="eyebrow">{fr ? "Préparez votre profil" : "Set up your profile"}</p>
+          <strong>
             {fr
-              ? `${doneCount} étape${doneCount !== 1 ? "s" : ""} sur ${steps.length} complétée${doneCount !== 1 ? "s" : ""}`
-              : `${doneCount} of ${steps.length} step${doneCount !== 1 ? "s" : ""} completed`}
+              ? `${doneCount} étape${doneCount !== 1 ? "s" : ""} sur ${steps.length} — encore ${steps.length - doneCount} pour recevoir plus de demandes`
+              : `${doneCount} of ${steps.length} steps — ${steps.length - doneCount} left to receive more requests`}
           </strong>
         </div>
-        {nextStep && (
-          <button
-            className="primary-button compact-button"
-            onClick={() => navigate(nextStep.href)}
-            type="button"
-          >
-            {fr ? `Continuer : ${nextStep.labelFr}` : `Continue: ${nextStep.labelEn}`}
+        {nextStep ? (
+          <button className="primary-button compact-button" onClick={() => navigate(nextStep.href)} type="button">
+            {fr ? nextStep.labelFr : nextStep.labelEn}
+            <AppIcon className="button-icon" name="arrow-right" />
           </button>
-        )}
+        ) : null}
       </div>
-
-      {/* Progress bar */}
-      <div style={{ height: 6, background: "var(--border)", borderRadius: 999, marginBottom: "1.1rem", overflow: "hidden" }}>
-        <div
-          style={{
-            height: "100%",
-            width: `${progressPct}%`,
-            background: "linear-gradient(90deg, var(--accent) 0%, var(--brand) 100%)",
-            borderRadius: 999,
-            transition: "width 0.4s ease",
-          }}
-        />
+      <div
+        aria-label={fr ? `Progression : ${progressPct} %` : `Progress: ${progressPct}%`}
+        aria-valuemax={100}
+        aria-valuemin={0}
+        aria-valuenow={progressPct}
+        className="onboarding-progress"
+        role="progressbar"
+      >
+        <span style={{ width: `${progressPct}%` }} />
       </div>
-
-      {/* Steps */}
-      <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-        {steps.map((step) => (
-          <button
-            key={step.key}
-            onClick={() => !step.done && navigate(step.href)}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "0.75rem",
-              padding: "0.6rem 0.75rem",
-              borderRadius: "var(--radius-sm)",
-              border: "1px solid transparent",
-              background: step.done ? "rgba(26,127,90,0.06)" : "var(--surface)",
-              cursor: step.done ? "default" : "pointer",
-              textAlign: "left",
-              width: "100%",
-              transition: "border-color 0.15s",
-            }}
-            type="button"
-            onMouseEnter={(e) => { if (!step.done) (e.currentTarget as HTMLElement).style.borderColor = "var(--border)"; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "transparent"; }}
-          >
-            {/* Icône statut */}
-            <span style={{
-              width: 22, height: 22, borderRadius: "50%", flexShrink: 0,
-              display: "inline-flex", alignItems: "center", justifyContent: "center",
-              background: step.done ? "#16a34a" : "var(--border)",
-              color: step.done ? "#fff" : "var(--muted)",
-              fontSize: "0.7rem", fontWeight: 700,
-            }}>
-              {step.done ? <AppIcon name="check" size={12} /> : null}
-            </span>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <strong style={{ fontSize: "0.875rem", display: "block", color: step.done ? "var(--muted)" : "var(--surface-ink)", textDecoration: step.done ? "line-through" : "none" }}>
-                {fr ? step.labelFr : step.labelEn}
-              </strong>
-              {!step.done && (
-                <span style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
-                  {fr ? step.hintFr : step.hintEn}
-                </span>
-              )}
-            </div>
-            {!step.done && <span style={{ color: "var(--muted)", fontSize: "0.8rem", flexShrink: 0 }}>›</span>}
-          </button>
+      <ol className="onboarding-steps">
+        {steps.map((step, index) => (
+          <li key={step.key}>
+            <button
+              className={step.done ? "onboarding-step onboarding-step-done" : step === nextStep ? "onboarding-step onboarding-step-next" : "onboarding-step"}
+              onClick={() => navigate(step.href)}
+              type="button"
+            >
+              <span className="onboarding-step-dot">{step.done ? <AppIcon name="check" /> : index + 1}</span>
+              <span className="onboarding-step-text">
+                <strong>{fr ? step.labelFr : step.labelEn}</strong>
+                {!step.done ? <small>{fr ? step.hintFr : step.hintEn}</small> : null}
+              </span>
+            </button>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }

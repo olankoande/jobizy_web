@@ -26,9 +26,9 @@ export function ProvidersPage() {
         { title: "Qualified demand", body: "Providers join to receive local requests that fit their services and territory." },
       ]
     : [
-        { title: "Preuves visibles", body: "Notes, avis, missions terminees et couverture locale restent faciles a lire." },
-        { title: "Reponses plus rapides", body: "Les clients comparent les prestataires sans naviguer entre plusieurs conversations eparses." },
-        { title: "Demande qualifiee", body: "Les prestataires s'inscrivent pour recevoir des demandes locales qui collent a leurs services et a leur territoire." },
+        { title: "Preuves visibles", body: "Notes, avis, missions terminées et couverture locale restent faciles à lire." },
+        { title: "Réponses plus rapides", body: "Les clients comparent les prestataires sans naviguer entre plusieurs conversations éparses." },
+        { title: "Demande qualifiée", body: "Les prestataires s'inscrivent pour recevoir des demandes locales qui collent a leurs services et a leur territoire." },
       ];
 
   return (
@@ -38,10 +38,10 @@ export function ProvidersPage() {
           eyebrow={locale === "en-CA" ? "Providers" : "Prestataires"}
           title={locale === "en-CA"
             ? "Meet local providers ready to reply to real requests"
-            : "Decouvrez des prestataires locaux prets a repondre a de vraies demandes"}
+            : "Découvrez des prestataires locaux prêts à répondre a de vraies demandes"}
           body={locale === "en-CA"
             ? "This directory highlights activity, reliability and response quality instead of decorative content."
-            : "Ce repertoire met en avant l'activite, la fiabilite et la qualite de reponse plutot qu'un contenu decoratif."}
+            : "Ce répertoire met en avant l'activité, la fiabilité et la qualité de réponse plutôt qu'un contenu décoratif."}
           aside={<button className="primary-button" onClick={() => navigate(providerCtaHref)} type="button">{locale === "en-CA" ? "Become a provider" : "Devenir prestataire"}</button>}
         />
         <div className="stats-inline">
@@ -71,7 +71,7 @@ export function ProvidersPage() {
               <div className="card-meta">
                 <span>{provider.city}</span>
                 <span>{provider.jobs} {locale === "en-CA" ? "missions" : "missions"}</span>
-                <span className="status-chip">{locale === "en-CA" ? "Verified" : "Verifie"}</span>
+                <span className="status-chip">{locale === "en-CA" ? "Verified" : "Vérifié"}</span>
               </div>
               <p>{provider.response}</p>
             </div>
@@ -99,18 +99,18 @@ export function ProvidersPage() {
           <p className="eyebrow">{locale === "en-CA" ? "For clients" : "Pour les clients"}</p>
           <strong>{locale === "en-CA" ? "See who looks reliable before posting" : "Voir qui semble fiable avant de publier"}</strong>
           <ul className="feature-list">
-            <li>{locale === "en-CA" ? "Provider specialties are visible at a glance." : "Les specialites prestataires sont visibles en un coup d'oeil."}</li>
-            <li>{locale === "en-CA" ? "Coverage areas reduce the fear of generic results." : "Les zones couvertes reduisent la peur de resultats trop generiques."}</li>
-            <li>{locale === "en-CA" ? "Review and response cues make comparison easier." : "Les avis et indices de reponse rendent la comparaison plus simple."}</li>
+            <li>{locale === "en-CA" ? "Provider specialties are visible at a glance." : "Les spécialités prestataires sont visibles en un coup d'oeil."}</li>
+            <li>{locale === "en-CA" ? "Coverage areas reduce the fear of generic results." : "Les zones couvertes réduisent la peur de résultats trop génériques."}</li>
+            <li>{locale === "en-CA" ? "Review and response cues make comparison easier." : "Les avis et indices de réponse rendent la comparaison plus simple."}</li>
           </ul>
         </article>
         <article className="tabular-card tabular-card-soft">
           <p className="eyebrow">{locale === "en-CA" ? "For providers" : "Pour les prestataires"}</p>
-          <strong>{locale === "en-CA" ? "Understand the visibility opportunity before signing up" : "Comprendre la visibilite gagnee avant l'inscription"}</strong>
+          <strong>{locale === "en-CA" ? "Understand the visibility opportunity before signing up" : "Comprendre la visibilité gagnée avant l'inscription"}</strong>
           <ul className="feature-list">
             <li>{locale === "en-CA" ? "A complete public profile builds trust from the first click." : "Un profil public complet inspire confiance dès le premier clic."}</li>
-            <li>{locale === "en-CA" ? "Fast replies and reviews reinforce long-term reputation." : "Des reponses rapides et des avis renforcent la reputation dans le temps."}</li>
-            <li>{locale === "en-CA" ? "Pricing plans later amplify the same visibility loop." : "Les plans tarifaires amplifient ensuite cette meme boucle de visibilite."}</li>
+            <li>{locale === "en-CA" ? "Fast replies and reviews reinforce long-term reputation." : "Des réponses rapides et des avis renforcent la réputation dans le temps."}</li>
+            <li>{locale === "en-CA" ? "Pricing plans later amplify the same visibility loop." : "Les plans tarifaires amplifient ensuite cette même boucle de visibilité."}</li>
           </ul>
         </article>
       </section>
@@ -122,7 +122,7 @@ export function ProvidersPage() {
         />
         <div className="cta-row">
           <button className="primary-button" onClick={() => navigate(requestCtaHref)} type="button">{locale === "en-CA" ? "Post a request" : "Publier une demande"}</button>
-          <button className="secondary-button" onClick={() => navigate(providerCtaHref)} type="button">{locale === "en-CA" ? "Create provider profile" : "Creer mon profil prestataire"}</button>
+          <button className="secondary-button" onClick={() => navigate(providerCtaHref)} type="button">{locale === "en-CA" ? "Create provider profile" : "Créer mon profil prestataire"}</button>
         </div>
       </section>
     </section>

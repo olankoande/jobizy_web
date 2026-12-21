@@ -93,6 +93,7 @@ type AppContextValue = {
   providerProfile: ProviderProfile | null;
   currentServiceName: string;
   clearNotice: () => void;
+  clearError: () => void;
   loginUser: (email: string, password: string) => Promise<void>;
   loginWithGoogleUser: (credential: string, refCode?: string) => Promise<void>;
   registerUser: (form: { email: string; password: string; firstName: string; lastName: string; refCode?: string }) => Promise<void>;
@@ -147,6 +148,7 @@ const fallbackAppContext: AppContextValue = {
   providerProfile: null,
   currentServiceName: "Aucune",
   clearNotice: () => undefined,
+  clearError: () => undefined,
   loginUser: async () => undefined,
   loginWithGoogleUser: async () => undefined,
   registerUser: async () => undefined,
@@ -475,7 +477,7 @@ export function AppProvider({ locale, children }: ProviderProps) {
   async function chooseClientQuote(requestId: string, quoteId: string) {
     if (!session) return;
     await awardQuote(session, locale, requestId, quoteId);
-    setNotice(locale === "en-CA" ? "Quote selected and mission created" : "Offre selectionnee et mission creee");
+    setNotice(locale === "en-CA" ? "Quote selected and mission created" : "Offre sélectionnée et mission créée");
     await refresh();
   }
 
@@ -486,7 +488,7 @@ export function AppProvider({ locale, children }: ProviderProps) {
     else if (action === "complete") await completeMission(session, locale, missionId);
     else await cancelMission(session, locale, missionId);
     const notices: Record<string, string> = {
-      plan: locale === "en-CA" ? "Mission scheduled" : "Mission planifiee",
+      plan: locale === "en-CA" ? "Mission scheduled" : "Mission planifiée",
       start: locale === "en-CA" ? "Mission started" : "Mission demarree",
       complete: t(locale, "missionCompleted"),
       cancel: t(locale, "missionCancelled"),
@@ -593,7 +595,7 @@ export function AppProvider({ locale, children }: ProviderProps) {
 
   async function subscribeToPlan(planId: string) {
     if (!session) {
-      setError(locale === "en-CA" ? "You must be signed in to subscribe." : "Vous devez etre connecte pour souscrire.");
+      setError(locale === "en-CA" ? "You must be signed in to subscribe." : "Vous devez être connecté pour souscrire.");
       return;
     }
 
@@ -617,7 +619,7 @@ export function AppProvider({ locale, children }: ProviderProps) {
 
   async function cancelCurrentSubscription(subscriptionId: string) {
     if (!session) {
-      setError(locale === "en-CA" ? "You must be signed in to manage subscriptions." : "Vous devez etre connecte pour gerer les abonnements.");
+      setError(locale === "en-CA" ? "You must be signed in to manage subscriptions." : "Vous devez être connecté pour gérer les abonnements.");
       return;
     }
 
@@ -645,6 +647,7 @@ export function AppProvider({ locale, children }: ProviderProps) {
     notice,
     currentServiceName,
     clearNotice: () => setNotice(null),
+    clearError: () => setError(null),
     loginUser,
     loginWithGoogleUser,
     registerUser,

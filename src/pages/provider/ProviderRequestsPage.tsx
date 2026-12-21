@@ -47,7 +47,7 @@ export function ProviderRequestsPage() {
       await declareAvailableForOrder(session, locale, requestId);
       await load();
     } catch (err: any) {
-      setError(err?.message ?? (locale === "en-CA" ? "Could not confirm availability." : "Impossible de confirmer votre disponibilite."));
+      setError(err?.message ?? (locale === "en-CA" ? "Could not confirm availability." : "Impossible de confirmer votre disponibilité."));
     } finally {
       setAvailableBusyId(null);
     }
@@ -61,7 +61,7 @@ export function ProviderRequestsPage() {
       const data = await getMatchingRequests(session, locale);
       setRequests(data ?? []);
     } catch (err: any) {
-      setError(err?.message ?? (locale === "en-CA" ? "Failed to load opportunities." : "Impossible de charger les opportunites."));
+      setError(err?.message ?? (locale === "en-CA" ? "Failed to load opportunities." : "Impossible de charger les opportunités."));
     } finally {
       setLoading(false);
     }
@@ -140,7 +140,7 @@ export function ProviderRequestsPage() {
     return (
       <EmptyState
         title={locale === "en-CA" ? "Provider profile not found." : "Profil prestataire introuvable."}
-        body={locale === "en-CA" ? "Activate your provider profile to see opportunities." : "Activez votre profil prestataire pour voir les opportunites."}
+        body={locale === "en-CA" ? "Activate your provider profile to see opportunities." : "Activez votre profil prestataire pour voir les opportunités."}
       />
     );
   }
@@ -180,12 +180,12 @@ export function ProviderRequestsPage() {
               <p>
                 {locale === "en-CA"
                   ? "Complete your profile activation to start receiving matching opportunities."
-                  : "Completez l'activation de votre profil pour commencer a recevoir des opportunites."}
+                  : "Complétez l'activation de votre profil pour commencer à recevoir des opportunités."}
               </p>
             </div>
           </div>
           <button className="primary-button" onClick={() => navigate(`/${locale}/pro/activation`)} type="button">
-            {locale === "en-CA" ? "Complete activation" : "Completer l'activation"}
+            {locale === "en-CA" ? "Complete activation" : "Compléter l'activation"}
           </button>
         </div>
       )}
@@ -204,8 +204,8 @@ export function ProviderRequestsPage() {
           <label className="search-field">
             <span>{locale === "en-CA" ? "Status" : "Statut"}</span>
             <select onChange={(event) => setResponseFilter(event.target.value)} value={responseFilter}>
-              <option value="open">{locale === "en-CA" ? "Not yet answered" : "Sans reponse"}</option>
-              <option value="answered">{locale === "en-CA" ? "Already quoted" : "Deja repondues"}</option>
+              <option value="open">{locale === "en-CA" ? "Not yet answered" : "Sans réponse"}</option>
+              <option value="answered">{locale === "en-CA" ? "Already quoted" : "Déjà répondues"}</option>
               <option value="all">{locale === "en-CA" ? "All" : "Toutes"}</option>
             </select>
           </label>
@@ -224,14 +224,14 @@ export function ProviderRequestsPage() {
           <EmptyState
             title={
               requests.length === 0
-                ? (locale === "en-CA" ? "No matching opportunities yet." : "Aucune opportunite correspondante pour le moment.")
-                : (locale === "en-CA" ? "No results for these filters." : "Aucun resultat pour ces filtres.")
+                ? (locale === "en-CA" ? "No matching opportunities yet." : "Aucune opportunité correspondante pour le moment.")
+                : (locale === "en-CA" ? "No results for these filters." : "Aucun résultat pour ces filtres.")
             }
             body={
               requests.length === 0
                 ? (locale === "en-CA"
                     ? "Make sure you have active services, coverage zones and availability set."
-                    : "Assurez-vous d'avoir des services actifs, des zones de couverture et des disponibilites configures.")
+                    : "Assurez-vous d'avoir des services actifs, des zones de couverture et des disponibilités configurés.")
                 : undefined
             }
           />
@@ -241,7 +241,7 @@ export function ProviderRequestsPage() {
               <article key={req.id} className="provider-request-card">
                   <div className="service-card-header">
                     <div>
-                      <strong>{req.title || (locale === "en-CA" ? "Local opportunity" : "Opportunite locale")}</strong>
+                      <strong>{req.title || (locale === "en-CA" ? "Local opportunity" : "Opportunité locale")}</strong>
                       <p>{req.description?.slice(0, 120) ?? "-"}</p>
                     </div>
                     <span className={req.already_quoted ? "status-chip" : "status-chip status-chip-success"}>
@@ -343,7 +343,7 @@ export function ProviderRequestsPage() {
                     placeholder={
                       locale === "en-CA"
                         ? "Introduce yourself, describe your approach, mention your experience..."
-                        : "Presentez-vous, decrivez votre approche, mentionnez votre experience..."
+                        : "Presentez-vous, décrivez votre approche, mentionnez votre expérience..."
                     }
                     required
                     rows={4}
@@ -371,7 +371,7 @@ export function ProviderRequestsPage() {
                   />
                 </label>
                 <label className="field">
-                  <span>{locale === "en-CA" ? "Estimated delay (days, optional)" : "Delai estime (jours, optionnel)"}</span>
+                  <span>{locale === "en-CA" ? "Estimated delay (days, optional)" : "Délai estime (jours, optionnel)"}</span>
                   <input
                     inputMode="numeric"
                     min="0"
@@ -402,30 +402,30 @@ export function ProviderRequestsPage() {
 
       {requests.length === 0 && !loading && (
         <section className="panel panel-clean">
-          <p className="eyebrow">{locale === "en-CA" ? "Tips to get more opportunities" : "Conseils pour obtenir plus d'opportunites"}</p>
+          <p className="eyebrow">{locale === "en-CA" ? "Tips to get more opportunities" : "Conseils pour obtenir plus d'opportunités"}</p>
           <ul className="feature-list">
             <li>
               {locale === "en-CA"
                 ? "Add more services in your profile to broaden matching."
-                : "Ajoutez plus de services dans votre profil pour elargir le matching."}
+                : "Ajoutez plus de services dans votre profil pour élargir le matching."}
             </li>
             <li>
               {locale === "en-CA"
                 ? "Add more coverage zones to appear in more local results."
-                : "Ajoutez des zones de couverture supplementaires pour apparaitre dans plus de resultats locaux."}
+                : "Ajoutez des zones de couverture supplémentaires pour apparaître dans plus de résultats locaux."}
             </li>
             <li>
               {locale === "en-CA"
                 ? "Make sure you have active availability slots."
-                : "Assurez-vous d'avoir des creneaux de disponibilite actifs."}
+                : "Assurez-vous d'avoir des créneaux de disponibilité actifs."}
             </li>
           </ul>
           <div className="button-group">
             <button className="ghost-button" onClick={() => navigate(`/${locale}/pro/services`)} type="button">
-              {locale === "en-CA" ? "Manage services" : "Gerer les services"}
+              {locale === "en-CA" ? "Manage services" : "Gérer les services"}
             </button>
             <button className="ghost-button" onClick={() => navigate(`/${locale}/pro/disponibilites`)} type="button">
-              {locale === "en-CA" ? "Manage availability" : "Gerer les disponibilites"}
+              {locale === "en-CA" ? "Manage availability" : "Gérer les disponibilités"}
             </button>
           </div>
         </section>

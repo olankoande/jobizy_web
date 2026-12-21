@@ -34,13 +34,18 @@ function svgDataUri(title: string, subtitle: string, colors: [string, string], a
 const visualMap = {
   "maison-entretien": svgDataUri("Home care", "Reliable teams", ["#0f3d56", "#2e8ca6"], "#ffce73"),
   "metiers-specialises": svgDataUri("Trades", "Licensed local pros", ["#133357", "#3a6799"], "#ffa35c"),
-  "tech-numerique": svgDataUri("Tech support", "Remote and onsite", ["#173b4f", "#4ba0b8"], "#93d6ff"),
+  "tech-numerique": svgDataUri("Tech support", "Remote and onsite", ["#173b4f", "#4ba0b8"], "#93d6ff"),
+
+
   plomberie: svgDataUri("Plumbing", "Fast repairs", ["#173c74", "#5b8ac4"], "#a1e6ff"),
   "electricite-residentielle": svgDataUri("Electrical", "Install and upgrade", ["#433659", "#8b6cc6"], "#ffd36e"),
-  "support-informatique": svgDataUri("IT help", "Devices restored", ["#274b63", "#69b0d2"], "#e7fbff"),
-  "peinture-interieure": svgDataUri("Painting", "Clean finishes", ["#69452b", "#c28d5a"], "#ffe2b8"),
+  "support-informatique": svgDataUri("IT help", "Devices restored", ["#274b63", "#69b0d2"], "#e7fbff"),
+
+  "peinture-interieure": svgDataUri("Painting", "Clean finishes", ["#69452b", "#c28d5a"], "#ffe2b8"),
+
   "reparation-fuite-eau": svgDataUri("Leak repair", "Same-day availability", ["#1d3d74", "#6d9cde"], "#bde4ff"),
-  "installation-borne-ve": svgDataUri("EV charger", "Home installation", ["#2c3f57", "#4e7ea8"], "#90ffd4"),
+  "installation-borne-ve": svgDataUri("EV charger", "Home installation", ["#2c3f57", "#4e7ea8"], "#90ffd4"),
+
   "depannage-ordinateur-portable": svgDataUri("Laptop repair", "Faster devices", ["#20465d", "#56a0bb"], "#b8effd"),
   "peinture-appartement-3-1-2": svgDataUri("Apartment paint", "One-day refresh", ["#785436", "#d09163"], "#fff1d7"),
 } as const;
@@ -70,7 +75,7 @@ export function getCitySpotlights(locale: Locale, zones: Zone[]) {
       city: zone.name,
       promise:
         zone.marketing_blurb ||
-        (locale === "en-CA" ? "Local provider coverage with trusted response times." : "Couverture locale avec des temps de reponse fiables."),
+        (locale === "en-CA" ? "Local provider coverage with trusted response times." : "Couverture locale avec des temps de réponse fiables."),
       neighborhood: locale === "en-CA" ? "Local provider network" : "Reseau prestataire local",
       zoneId: zone.id,
       image: zone.image_url || svgDataUri(zone.name, "Local coverage", ["#17324d", "#43739e"], "#ffd06e"),
@@ -89,13 +94,13 @@ export function getCitySpotlights(locale: Locale, zones: Zone[]) {
     {
       key: "laval",
       city: locale === "en-CA" ? "Laval" : "Laval",
-      promise: locale === "en-CA" ? "Trusted providers for family homes, condos and recurring services." : "Prestataires de confiance pour maisons familiales, condos et services recurrents.",
+      promise: locale === "en-CA" ? "Trusted providers for family homes, condos and recurring services." : "Prestataires de confiance pour maisons familiales, condos et services récurrents.",
       neighborhood: locale === "en-CA" ? "Chomedey, Sainte-Dorothee" : "Chomedey, Sainte-Dorothee",
     },
     {
       key: "quebec city",
       city: locale === "en-CA" ? "Quebec City" : "Quebec",
-      promise: locale === "en-CA" ? "Planned projects, painting and repairs with clear scheduling." : "Projets planifies, peinture et reparations avec des delais clairs.",
+      promise: locale === "en-CA" ? "Planned projects, painting and repairs with clear scheduling." : "Projets planifiés, peinture et réparations avec des délais clairs.",
       neighborhood: locale === "en-CA" ? "Sainte-Foy, Montcalm" : "Sainte-Foy, Montcalm",
     },
   ];
@@ -137,9 +142,9 @@ export function getFaqItems(locale: Locale) {
   }
 
   return [
-    { q: "Comment trouver un prestataire pres de chez moi ?", a: "Commencez par le service et la ville. Jobizy met en avant les pros actifs dans votre zone avec une disponibilite locale visible." },
-    { q: "Puis-je comparer plusieurs offres avant de choisir ?", a: "Oui. Les offres sont affichees cote a cote avec prix, delai, note et message du prestataire." },
-    { q: "Qu'est-ce qui rend un prestataire credible ?", a: "Le profil public, le statut de verification, les avis, la rapidite de reponse et la couverture locale restent visibles pendant tout le parcours." },
+    { q: "Comment trouver un prestataire près de chez moi ?", a: "Commencez par le service et la ville. Jobizy met en avant les pros actifs dans votre zone avec une disponibilité locale visible." },
+    { q: "Puis-je comparer plusieurs offres avant de choisir ?", a: "Oui. Les offres sont affichées côte à côte avec prix, délai, note et message du prestataire." },
+    { q: "Qu'est-ce qui rend un prestataire crédible ?", a: "Le profil public, le statut de vérification, les avis, la rapidité de réponse et la couverture locale restent visibles pendant tout le parcours." },
   ];
 }
 
@@ -153,9 +158,9 @@ export function getCostGuides(locale: Locale) {
   }
 
   return [
-    { title: "Guide de prix fuite d'eau", body: "Fourchettes habituelles, delais et facteurs qui font varier le devis.", cta: "Voir le guide" },
-    { title: "Checklist nettoyage fin de bail", body: "Les pieces, niveaux de finition et options les plus demandes.", cta: "Lire la checklist" },
-    { title: "Preparation peinture interieure", body: "Comment cadrer un rafraichissement rapide et comparer les devis.", cta: "Voir les conseils" },
+    { title: "Guide de prix fuite d'eau", body: "Fourchettes habituelles, délais et facteurs qui font varier le devis.", cta: "Voir le guide" },
+    { title: "Checklist nettoyage fin de bail", body: "Les pièces, niveaux de finition et options les plus demandes.", cta: "Lire la checklist" },
+    { title: "Preparation peinture interieure", body: "Comment cadrer un rafraîchissement rapide et comparer les devis.", cta: "Voir les conseils" },
   ];
 }
 
@@ -169,8 +174,8 @@ export function getPublicTestimonials(locale: Locale) {
   }
 
   return [
-    { quote: "On a trouve un plombier serieux en moins d'une heure et la comparaison des offres etait vraiment claire.", author: "Sophie, Montreal", role: "Cliente" },
-    { quote: "Les leads sont locaux et qualifies. Je peux repondre vite sans perdre du temps sur des demandes peu pertinentes.", author: "Alex, Laval", role: "Prestataire" },
+    { quote: "On a trouve un plombier sérieux en moins d'une heure et la comparaison des offres était vraiment claire.", author: "Sophie, Montreal", role: "Cliente" },
+    { quote: "Les leads sont locaux et qualifiés. Je peux répondre vite sans perdre du temps sur des demandes peu pertinentes.", author: "Alex, Laval", role: "Prestataire" },
     { quote: "Les pages publiques sont assez claires pour que les clients arrivent avec un meilleur brief et moins d'incertitudes.", author: "Nadia, Quebec", role: "Gestionnaire immobiliere" },
   ];
 }
@@ -186,7 +191,7 @@ export function getProviderSpotlights(locale: Locale, reviews: Review[] = []) {
       specialtyEn: "Emergency plumbing",
       cityFr: "Montreal et Laval",
       cityEn: "Montreal and Laval",
-      responseFr: "Reponse moyenne en 18 min",
+      responseFr: "Réponse moyenne en 18 min",
       responseEn: "Average reply in 18 min",
       rating: reviews[0]?.rating ? "5.0" : "4.9",
       jobs: "120+",
@@ -210,7 +215,7 @@ export function getProviderSpotlights(locale: Locale, reviews: Review[] = []) {
       specialtyEn: "Interior painting",
       cityFr: "Quebec et Rive-Sud",
       cityEn: "Quebec City and South Shore",
-      responseFr: "Photos de chantier partagees",
+      responseFr: "Photos de chantier partagées",
       responseEn: "Project photos shared",
       rating: "4.9",
       jobs: "70+",
@@ -245,7 +250,7 @@ export function mapPublicProviderSpotlights(locale: Locale, providers: PublicPro
           : `Reponse moyenne en ${provider.response_time_avg_minutes} min`
         : locale === "en-CA"
           ? "Fast local response"
-          : "Reponse locale rapide",
+          : "Réponse locale rapide",
     rating: `${Number(provider.rating_avg || 0).toFixed(1)}`,
     jobs: `${provider.completed_missions_count}+`,
     image: provider.cover_url || provider.logo_url || svgDataUri(provider.display_name || "Provider", provider.services[0] || "Service", ["#17324d", "#43739e"], "#ffd06e"),

@@ -283,3 +283,30 @@ input.switch:checked::after { transform: translateX(18px); }
   .not-found .cta-row { display: grid; width: 100%; max-width: 340px; }
   .not-found .cta-row a { width: 100%; }
 }
+
+/* ============================================================
+   Client — offres reçues et conversations par offre
+   ============================================================ */
+.offers-page { display: grid; gap: 1rem; }
+.offers-page-head { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.offers-page-head > div { flex: 1 1 240px; min-width: 0; }
+.offers-panel { display: grid; gap: 1.25rem; align-content: start; }
+.offer-detail { display: grid; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+.offer-detail .messages-header { margin-bottom: 0; }
+.offer-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin: 0; }
+.offer-facts > div { padding: 0.7rem 0.85rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface, #fff); }
+.offer-facts dt { font-size: 0.74rem; color: var(--muted); margin-bottom: 0.2rem; }
+.offer-facts dd { margin: 0; font-size: 0.92rem; }
+.offer-message p:last-child { margin: 0.25rem 0 0; white-space: pre-wrap; line-height: 1.55; overflow-wrap: anywhere; }
+.offer-actions { display: flex; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap; }
+.offer-conversation { display: grid; gap: 0.75rem; }
+.offer-conversation .message-stream { min-height: 200px; max-height: 480px; overflow-y: auto; }
+.offer-system-message { justify-self: center; margin: 0; font-size: 0.8rem; color: var(--muted); text-align: center; }
+.offers-unread { color: #b45309 !important; font-weight: 700; }
+.offers-shell .conversation-copy p { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; margin: 0; }
+.message-bubble p { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  /* The offer page scrolls as a whole page: no fixed-height chat panel here. */
+  .messages-panel.offers-panel { display: grid; max-height: none; }
+  .offer-conversation .message-stream { max-height: none; overflow: visible; }
+}

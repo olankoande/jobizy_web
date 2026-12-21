@@ -855,7 +855,7 @@ export function ClientRequestsPage() {
                             <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
                               <button
                                 className="ghost-button compact-button"
-                                onClick={() => navigate(`/${locale}/app/messages?request_id=${req.id}`)}
+                                onClick={() => navigate(`/${locale}/app/demandes/${req.id}/offres`)}
                                 type="button"
                               >
                                 {unreadMessages > 0
@@ -901,10 +901,10 @@ export function ClientRequestsPage() {
                             <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
                               <button
                                 className="ghost-button compact-button"
-                                onClick={() => navigate(`/${locale}/app/messages?request_id=${req.id}`)}
+                                onClick={() => navigate(`/${locale}/app/demandes/${req.id}/offres`)}
                                 type="button"
                               >
-                                {locale === "en-CA" ? "Contact provider" : "Contacter le prestataire"}
+                                {locale === "en-CA" ? "Offers & messages" : "Offres et messages"}
                               </button>
                               <button
                                 className="primary-button compact-button"
@@ -931,6 +931,15 @@ export function ClientRequestsPage() {
                             >
                               {locale === "en-CA" ? "Repost" : "Republier"}
                             </button>
+                            {offersCount > 0 && !isFixedOrder && (
+                              <button
+                                className="ghost-button compact-button"
+                                onClick={() => navigate(`/${locale}/app/demandes/${req.id}/offres`)}
+                                type="button"
+                              >
+                                {locale === "en-CA" ? `Review offers (${offersCount})` : `Revoir les offres (${offersCount})`}
+                              </button>
+                            )}
                           </div>
                         )}
 
@@ -979,6 +988,9 @@ export function ClientRequestsPage() {
                           : (locale === "en-CA" ? "Compare" : "Comparer")}
                       </button>
                     )}
+                    <button className="ghost-button compact-button" onClick={() => navigate(`/${locale}/app/demandes/${selectedReqId}/offres`)} type="button">
+                      {locale === "en-CA" ? "Offers & conversations" : "Offres et conversations"}
+                    </button>
                     <button className="ghost-button compact-button" onClick={() => { setSelectedReqId(null); setCompareMode(false); }} type="button">
                       {locale === "en-CA" ? "Close" : "Fermer"}
                     </button>
@@ -1051,16 +1063,26 @@ export function ClientRequestsPage() {
                               <p style={{ fontSize: "0.8rem", color: "#374151", lineHeight: 1.45, margin: 0 }}>
                                 {quote.message.length > 120 ? `${quote.message.slice(0, 120)}…` : quote.message}
                               </p>
+                              {quote.message.length > 120 && (
+                                <button
+                                  className="text-link-button"
+                                  onClick={() => navigate(`/${locale}/app/demandes/${selectedReqId}/offres?offre=${quote.id}`)}
+                                  style={{ fontSize: "0.78rem", padding: 0, marginTop: "0.2rem" }}
+                                  type="button"
+                                >
+                                  {locale === "en-CA" ? "Read full offer →" : "Lire l'offre complète →"}
+                                </button>
+                              )}
                             </div>
                             {quote.status !== "accepted" && (
                               <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem", borderTop: "1px solid var(--border)", paddingTop: "0.6rem", marginTop: "auto" }}>
                                 <button
                                   className="ghost-button compact-button"
-                                  onClick={() => navigate(quote.conversation_id ? `/${locale}/app/messages?conversation_id=${quote.conversation_id}` : `/${locale}/app/messages?request_id=${selectedReqId}`)}
+                                  onClick={() => navigate(`/${locale}/app/demandes/${selectedReqId}/offres?offre=${quote.id}`)}
                                   type="button"
                                   style={{ width: "100%", justifyContent: "center" }}
                                 >
-                                  {locale === "en-CA" ? "Message" : "Discuter"}
+                                  {locale === "en-CA" ? "Read offer & chat" : "Lire l'offre et discuter"}
                                 </button>
                                 {!isAwarded && (
                                   <button
@@ -1112,7 +1134,7 @@ export function ClientRequestsPage() {
                             </strong>
                           )}
                         </div>
-                        <p style={{ color: "#374151", fontSize: "0.875rem", margin: "0 0 0.5rem", lineHeight: 1.5 }}>{quote.message}</p>
+                        <p style={{ color: "#374151", fontSize: "0.875rem", margin: "0 0 0.5rem", lineHeight: 1.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{quote.message}</p>
                         {quote.proposed_date && (
                           <p style={{ fontSize: "0.8rem", color: "#6b7280", margin: "0 0 0.75rem" }}>
                             <AppIcon name="calendar" size={12} />
@@ -1132,10 +1154,10 @@ export function ClientRequestsPage() {
                             </button>
                             <button
                               className="ghost-button compact-button"
-                              onClick={() => navigate(quote.conversation_id ? `/${locale}/app/messages?conversation_id=${quote.conversation_id}` : `/${locale}/app/messages?request_id=${selectedReqId}`)}
+                              onClick={() => navigate(`/${locale}/app/demandes/${selectedReqId}/offres?offre=${quote.id}`)}
                               type="button"
                             >
-                              {locale === "en-CA" ? "Message" : "Discuter"}
+                              {locale === "en-CA" ? "Read offer & chat" : "Lire l'offre et discuter"}
                             </button>
                             {!isAwarded && (
                               <button

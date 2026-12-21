@@ -41,17 +41,44 @@ export function EmptyState({
   title,
   body,
   action,
+  icon = "inbox",
 }: {
   title: string;
   body?: string;
   action?: ReactNode;
+  icon?: AppIconName;
 }) {
   return (
     <div className="empty-state">
+      <span className="empty-state-icon" aria-hidden="true"><AppIcon name={icon} /></span>
       <strong>{title}</strong>
       {body ? <p>{body}</p> : null}
       {action ? <div className="cta-row">{action}</div> : null}
     </div>
+  );
+}
+
+/** En-tête de page homogène : titre, phrase d'explication et action principale. */
+export function PageHeader({
+  title,
+  subtitle,
+  eyebrow,
+  actions,
+}: {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  eyebrow?: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <header className="page-head">
+      <div className="page-head-text">
+        {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+        <h1>{title}</h1>
+        {subtitle ? <p>{subtitle}</p> : null}
+      </div>
+      {actions ? <div className="page-head-actions">{actions}</div> : null}
+    </header>
   );
 }
 

@@ -29,8 +29,8 @@ export function ServicesPage() {
       <section className="panel panel-clean panel-hero-surface">
         <SectionIntro
           eyebrow={t(locale, "catalog")}
-          title={locale === "en-CA" ? "Explore services in a clean, decision-friendly catalog" : "Explorez les services dans un catalogue clair et utile a la decision"}
-          body={locale === "en-CA" ? "Use direct service language and category cues so visitors can browse confidently before posting a request." : "Utilisez un langage service direct et des reperes de categorie pour parcourir l'offre avant de publier une demande."}
+          title={locale === "en-CA" ? "Explore services in a clean, decision-friendly catalog" : "Explorez les services dans un catalogue clair et utile à la décision"}
+          body={locale === "en-CA" ? "Use direct service language and category cues so visitors can browse confidently before posting a request." : "Utilisez un langage service direct et des repères de catégorie pour parcourir l'offre avant de publier une demande."}
         />
         <div className="catalog-toolbar">
           <label className="search-field">
@@ -74,7 +74,7 @@ export function ServicesPage() {
                   <span className="category-icon-box">
                     <CategoryIcon icon={category.icon} size={24} />
                   </span>
-                  <p className="eyebrow">{locale === "en-CA" ? "Category" : "Categorie"}</p>
+                  <p className="eyebrow">{locale === "en-CA" ? "Category" : "Catégorie"}</p>
                   <strong>{category.marketing_title || category.name}</strong>
                   <p>{category.description || t(locale, "localQualifiedServices")}</p>
                   <div className="chip-row">
@@ -101,7 +101,7 @@ export function ServicesPage() {
                               <span className="status-chip status-chip-muted">
                                 {service.pricing_mode === "fixed"
                                   ? (locale === "en-CA" ? "Fixed price" : "Prix fixe")
-                                  : (locale === "en-CA" ? "Ready to quote" : "Pret a recevoir des offres")}
+                                  : (locale === "en-CA" ? "Ready to quote" : "Prêt à recevoir des offres")}
                               </span>
                             </div>
                           </div>

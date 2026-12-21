@@ -20,10 +20,10 @@ export function HelpPage() {
           eyebrow={locale === "en-CA" ? "Help" : "Aide"}
           title={locale === "en-CA"
             ? "Answer the questions that usually block action on a marketplace"
-            : "Repondre aux questions qui bloquent le plus souvent l'action sur une marketplace"}
+            : "Répondre aux questions qui bloquent le plus souvent l'action sur une marketplace"}
           body={locale === "en-CA"
             ? "This page is here to remove friction quickly: how it works, what to expect, and where to start."
-            : "Cette page sert a enlever vite les frictions : comment ca marche, a quoi s'attendre et par ou commencer."}
+            : "Cette page sert à enlever vite les frictions : comment ça marche, à quoi s'attendre et par où commencer."}
         />
         <div className="two-up">
           <ActionAssistant
@@ -31,11 +31,11 @@ export function HelpPage() {
             icon="messages"
             title={locale === "en-CA" ? "Need help choosing the right path?" : "Besoin d'aide pour choisir le bon parcours ?"}
             body={locale === "en-CA"
-              ? "If your goal is to hire fast, start with a guided request. If your goal is to get leads, activate the provider space."
-              : "Si votre objectif est d'embaucher vite, commencez par une demande guidee. Si votre objectif est de recevoir des leads, activez l'espace prestataire."}
+              ? "If your goal is to hire fast, start with a guided request. If your goal is to get client requests, activate the provider space."
+              : "Si votre objectif est d'embaucher vite, commencez par une demande guidée. Si votre objectif est de recevoir des demandes de clients, activez l'espace prestataire."}
             items={locale === "en-CA"
               ? ["Publish a request in minutes", "Compare quotes side by side", "Follow the mission in one place"]
-              : ["Publier une demande en quelques minutes", "Comparer les offres cote a cote", "Suivre la mission au meme endroit"]}
+              : ["Publier une demande en quelques minutes", "Comparer les offres côte à côte", "Suivre la mission au même endroit"]}
             action={<button className="primary-button" onClick={() => navigate(requestCtaHref)} type="button">{locale === "en-CA" ? "Start a request" : "Commencer une demande"}</button>}
           />
           <ActionAssistant
@@ -44,11 +44,11 @@ export function HelpPage() {
             title={locale === "en-CA" ? "Prefer to explore first?" : "Vous preferez explorer d'abord ?"}
             body={locale === "en-CA"
               ? "Browse categories, providers and service examples before you decide."
-              : "Parcourez les categories, les prestataires et les exemples de services avant de decider."}
+              : "Parcourez les catégories, les prestataires et les exemples de services avant de décider."}
             items={locale === "en-CA"
               ? ["Browse service families", "Understand local provider coverage", "See pricing logic clearly"]
               : ["Parcourir les familles de services", "Comprendre la couverture locale des prestataires", "Voir la logique tarifaire clairement"]}
-            action={<button className="secondary-button" onClick={() => navigate(`/${locale}/categories`)} type="button">{locale === "en-CA" ? "Explore categories" : "Explorer les categories"}</button>}
+            action={<button className="secondary-button" onClick={() => navigate(`/${locale}/categories`)} type="button">{locale === "en-CA" ? "Explore categories" : "Explorer les catégories"}</button>}
           />
         </div>
       </section>
@@ -56,7 +56,7 @@ export function HelpPage() {
       <section className="panel panel-clean">
         <SectionIntro
           eyebrow="FAQ"
-          title={locale === "en-CA" ? "Short answers to the most common marketplace questions" : "Des reponses courtes aux questions les plus frequentes"}
+          title={locale === "en-CA" ? "Short answers to the most common marketplace questions" : "Des réponses courtes aux questions les plus fréquentes"}
         />
         <div className="faq-grid">
           {faqItems.map((item) => (
@@ -71,7 +71,7 @@ export function HelpPage() {
       <section className="panel panel-clean">
         <SectionIntro
           eyebrow={locale === "en-CA" ? "Guides" : "Guides"}
-          title={locale === "en-CA" ? "Helpful content that reduces uncertainty before posting" : "Du contenu utile pour reduire l'incertitude avant de publier"}
+          title={locale === "en-CA" ? "Helpful content that reduces uncertainty before posting" : "Du contenu utile pour réduire l'incertitude avant de publier"}
         />
         <div className="guide-grid">
           {guides.map((guide) => (

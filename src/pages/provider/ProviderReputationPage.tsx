@@ -38,7 +38,7 @@ export function ProviderReputationPage() {
                 {locale === "en-CA" ? "Edit profile" : "Modifier le profil"}
               </button>
               <button className="primary-button" onClick={() => navigate(`/${locale}/pro/demandes`)} type="button">
-                {locale === "en-CA" ? "Open leads" : "Voir les leads"}
+                {locale === "en-CA" ? "See requests" : "Voir les demandes"}
               </button>
             </div>
           }
@@ -46,7 +46,7 @@ export function ProviderReputationPage() {
         <div className="hero-panel">
           <StatCard label={locale === "en-CA" ? "Average rating" : "Note moyenne"} value={String(providerProfile?.rating_avg ?? 0)} tone="trust" />
           <StatCard label={locale === "en-CA" ? "Published reviews" : "Avis publies"} value={String(providerProfile?.rating_count ?? 0)} tone="info" />
-          <StatCard label={locale === "en-CA" ? "Completed missions" : "Missions terminees"} value={String(providerProfile?.completed_missions_count ?? 0)} tone="support" />
+          <StatCard label={locale === "en-CA" ? "Completed missions" : "Missions terminées"} value={String(providerProfile?.completed_missions_count ?? 0)} tone="support" />
           <StatCard label={locale === "en-CA" ? "Verification" : "Vérification"} value={statusLabel(locale, providerProfile?.verification_status)} tone="action" />
         </div>
       </section>
@@ -58,16 +58,16 @@ export function ProviderReputationPage() {
               {locale === "en-CA" ? "Open messages" : "Ouvrir les messages"}
             </button>
             <button className="secondary-button" onClick={() => navigate(`/${locale}/recherche`)} type="button">
-              {locale === "en-CA" ? "Check search presence" : "Verifier la presence en recherche"}
+              {locale === "en-CA" ? "Check search presence" : "Vérifier la présence en recherche"}
             </button>
           </div>
         }
-        body={locale === "en-CA" ? "Trust grows when your public profile, response speed and latest reviews all tell the same story. Use this page as a reputation assistant, not just an archive." : "La confiance grandit quand le profil public, la vitesse de reponse et les derniers avis racontent la meme histoire. Utilisez cette page comme un assistant de reputation, pas seulement comme une archive."}
+        body={locale === "en-CA" ? "Trust grows when your public profile, response speed and latest reviews all tell the same story. Use this page as a reputation assistant, not just an archive." : "La confiance grandit quand le profil public, la vitesse de réponse et les derniers avis racontent la même histoire. Utilisez cette page comme un assistant de réputation, pas seulement comme une archive."}
         icon="reputation"
         items={[
-          locale === "en-CA" ? "Keep profile details current" : "Garder les details du profil a jour",
-          locale === "en-CA" ? "Reply quickly to new leads" : "Repondre vite aux nouveaux leads",
-          locale === "en-CA" ? "Aim for consistent recent reviews" : "Viser des avis recents reguliers",
+          locale === "en-CA" ? "Keep profile details current" : "Garder les détails du profil à jour",
+          locale === "en-CA" ? "Reply quickly to new requests" : "Répondre vite aux nouvelles demandes",
+          locale === "en-CA" ? "Aim for consistent recent reviews" : "Viser des avis récents réguliers",
         ]}
         title={locale === "en-CA" ? "Reputation assistant" : "Assistant reputation"}
         tone="trust"
@@ -89,12 +89,12 @@ export function ProviderReputationPage() {
         <article className="panel panel-clean">
           <SectionIntro eyebrow={locale === "en-CA" ? "Signals" : "Signaux"} title={locale === "en-CA" ? "What strengthens trust" : "Ce qui renforce la confiance"} />
           <div className="chip-row">
-            <span className="status-chip status-chip-success">{locale === "en-CA" ? "Verified profile" : "Profil verifie"}</span>
-            <span className="status-chip">{locale === "en-CA" ? "Response metrics visible" : "Metriques de reponse visibles"}</span>
-            <span className="status-chip">{locale === "en-CA" ? "Completed mission count" : "Volume de missions terminees"}</span>
+            <span className="status-chip status-chip-success">{locale === "en-CA" ? "Verified profile" : "Profil vérifié"}</span>
+            <span className="status-chip">{locale === "en-CA" ? "Response metrics visible" : "Métriques de réponse visibles"}</span>
+            <span className="status-chip">{locale === "en-CA" ? "Completed mission count" : "Volume de missions terminées"}</span>
           </div>
           <p className="section-copy">
-            {locale === "en-CA" ? "Keep the proof simple and public-facing: ratings, speed, verification and completed work." : "Garder des preuves simples et utiles au public : notes, vitesse, verification et travaux termines."}
+            {locale === "en-CA" ? "Keep the proof simple and public-facing: ratings, speed, verification and completed work." : "Garder des preuves simples et utiles au public : notes, vitesse, vérification et travaux terminés."}
           </p>
         </article>
       </section>

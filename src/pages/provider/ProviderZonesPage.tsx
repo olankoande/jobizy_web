@@ -99,7 +99,7 @@ export function ProviderZonesPage() {
                 {locale === "en-CA" ? "Back to profile" : "Retour au profil"}
               </button>
               <button className="primary-button" onClick={() => navigate(`/${locale}/pro/demandes`)} type="button">
-                {locale === "en-CA" ? "Open leads" : "Voir les leads"}
+                {locale === "en-CA" ? "See requests" : "Voir les demandes"}
               </button>
             </div>
           }

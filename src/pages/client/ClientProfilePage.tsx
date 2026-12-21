@@ -20,7 +20,7 @@ export function ClientProfilePage() {
       <section className="panel panel-clean">
         <SectionIntro
           eyebrow={locale === "en-CA" ? "Client profile" : "Profil client"}
-          title={locale === "en-CA" ? "Keep profile information visible and easy to update" : "Garder les informations du profil visibles et faciles a mettre a jour"}
+          title={locale === "en-CA" ? "Keep profile information visible and easy to update" : "Garder les informations du profil visibles et faciles à mettre à jour"}
           body={locale === "en-CA" ? "Your personal information and your activity in one place." : "Vos informations personnelles et votre activité au même endroit."}
           aside={
             <div className="button-group">
@@ -37,7 +37,7 @@ export function ClientProfilePage() {
           <StatCard label={locale === "en-CA" ? "Email" : "Email"} value={session?.user.email ?? "-"} tone="trust" />
           <StatCard label={locale === "en-CA" ? "Requests" : "Demandes"} value={String(requests.length)} tone="action" />
           <StatCard label={locale === "en-CA" ? "Missions" : "Missions"} value={String(missions.length)} tone="support" />
-          <StatCard label={locale === "en-CA" ? "Phone" : "Telephone"} value={phone || "-"} tone="info" />
+          <StatCard label={locale === "en-CA" ? "Phone" : "Téléphone"} value={phone || "-"} tone="info" />
         </div>
       </section>
 
@@ -53,12 +53,12 @@ export function ClientProfilePage() {
               </button>
             </div>
           }
-          body={locale === "en-CA" ? "Complete client identity fields so providers can reach you quickly and mission coordination stays simple." : "Completer les champs d'identite client aide les prestataires a vous joindre plus vite et simplifie la coordination des missions."}
+          body={locale === "en-CA" ? "Complete client identity fields so providers can reach you quickly and mission coordination stays simple." : "Compléter les champs d'identité client aide les prestataires a vous joindre plus vite et simplifie la coordination des missions."}
           icon="profile"
           items={[
-            locale === "en-CA" ? "A clear first and last name" : "Un prenom et un nom clairs",
-            locale === "en-CA" ? "A reachable phone number" : "Un numero joignable",
-            locale === "en-CA" ? "Quick access to requests and missions" : "Un acces rapide aux demandes et aux missions",
+            locale === "en-CA" ? "A clear first and last name" : "Un prénom et un nom clairs",
+            locale === "en-CA" ? "A reachable phone number" : "Un numéro joignable",
+            locale === "en-CA" ? "Quick access to requests and missions" : "Un accès rapide aux demandes et aux missions",
           ]}
           title={locale === "en-CA" ? "Profile assistant" : "Assistant profil"}
           tone="support"

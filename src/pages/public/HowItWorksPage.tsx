@@ -12,14 +12,14 @@ export function HowItWorksPage() {
 
   const steps = locale === "en-CA"
     ? [
-        { step: "01", title: "Choose the service and city", body: "Start with a guided entry point that feels local and concrete, not technical." },
+        { step: "01", title: "Choose the service and city", body: "Start with a guided entry point that feels local and concrète, not technical." },
         { step: "02", title: "Compare trusted providers", body: "View price, timing, reviews and profile quality before making a choice." },
         { step: "03", title: "Confirm and follow through", body: "Keep messaging and mission follow-up in the app, then organize payment directly with the provider." },
       ]
     : [
-        { step: "01", title: "Choisir le service et la ville", body: "Commencez par une entree guidee qui semble locale et concrete, pas technique." },
-        { step: "02", title: "Comparer des prestataires fiables", body: "Consultez prix, delai, avis et qualite du profil avant de choisir." },
-        { step: "03", title: "Confirmer puis suivre la mission", body: "Gardez la messagerie et le suivi dans l'application, puis reglez directement avec le prestataire." },
+        { step: "01", title: "Choisir le service et la ville", body: "Commencez par une entrée guidée qui semble locale et concrète, pas technique." },
+        { step: "02", title: "Comparer des prestataires fiables", body: "Consultez prix, délai, avis et qualité du profil avant de choisir." },
+        { step: "03", title: "Confirmer puis suivre la mission", body: "Gardez la messagerie et le suivi dans l'application, puis réglez directement avec le prestataire." },
       ];
 
   const providerBlocks = locale === "en-CA"
@@ -29,9 +29,9 @@ export function HowItWorksPage() {
         "Build trust through profile quality, reviews and response speed.",
       ]
     : [
-        "Recevez des opportunites locales qualifiees selon vos services et votre zone.",
-        "Repondez plus vite avec un meilleur contexte de demande et une intention client plus claire.",
-        "Renforcez la confiance grace au profil, aux avis et a la rapidite de reponse.",
+        "Recevez des opportunités locales qualifiées selon vos services et votre zone.",
+        "Répondez plus vite avec un meilleur contexte de demande et une intention client plus claire.",
+        "Renforcez la confiance grâce au profil, aux avis et à la rapidité de réponse.",
       ];
 
   return (
@@ -57,11 +57,11 @@ export function HowItWorksPage() {
       <section className="panel panel-clean two-up">
         <article className="tabular-card tabular-card-soft">
           <p className="eyebrow">{locale === "en-CA" ? "For clients" : "Pour les clients"}</p>
-          <strong>{locale === "en-CA" ? "Make the experience feel guided, local and low-risk" : "Donner une sensation guidee, locale et peu risquee"}</strong>
+          <strong>{locale === "en-CA" ? "Make the experience feel guided, local and low-risk" : "Donner une sensation guidée, locale et peu risquée"}</strong>
           <ul className="feature-list">
             <li>{locale === "en-CA" ? "Shorter forms with clearer service wording" : "Des formulaires plus courts avec un vocabulaire service plus clair"}</li>
             <li>{locale === "en-CA" ? "Visible trust proof during quote comparison" : "Des preuves de confiance visibles pendant la comparaison des offres"}</li>
-            <li>{locale === "en-CA" ? "Messaging and mission follow-up in one place before off-platform payment" : "Messagerie et suivi de mission au meme endroit avant le paiement hors plateforme"}</li>
+            <li>{locale === "en-CA" ? "Messaging and mission follow-up in one place before off-platform payment" : "Messagerie et suivi de mission au même endroit avant le paiement hors plateforme"}</li>
           </ul>
         </article>
         <article className="tabular-card tabular-card-soft">

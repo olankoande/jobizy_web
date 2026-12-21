@@ -21,8 +21,8 @@ export function BecomeProviderPage() {
         { title: "Public trust that converts", body: "Profiles, reviews and local coverage stay visible when clients compare providers." },
       ]
     : [
-        { title: "Demande locale qualifiee", body: "Recevez des demandes filtrees par service, ville et disponibilite plutot que des leads froids." },
-        { title: "Parcours de devis plus rapide", body: "Un meilleur contexte de demande aide a repondre vite avec moins d'allers-retours." },
+        { title: "Demande locale qualifiée", body: "Recevez des demandes filtrées par service, ville et disponibilité plutôt que des leads froids." },
+        { title: "Parcours de devis plus rapide", body: "Un meilleur contexte de demande aide à répondre vite avec moins d'allers-retours." },
         { title: "Confiance publique qui convertit", body: "Profils, avis et couverture locale restent visibles quand le client compare les prestataires." },
       ];
 
@@ -33,9 +33,9 @@ export function BecomeProviderPage() {
         "Reply to requests, build reviews and upgrade when volume starts paying back.",
       ]
     : [
-        "Creez un seul compte et activez l'espace prestataire quand vous etes pret.",
-        "Choisissez vos services et vos villes couvertes pour recevoir de meilleures opportunites.",
-        "Repondez aux demandes, accumulez les avis et upgradez quand le volume devient rentable.",
+        "Créez un seul compte et activez l'espace prestataire quand vous êtes prêt.",
+        "Choisissez vos services et vos villes couvertes pour recevoir de meilleures opportunités.",
+        "Répondez aux demandes, accumulez les avis et upgradez quand le volume devient rentable.",
       ];
 
   return (
@@ -121,9 +121,9 @@ export function BecomeProviderPage() {
                 <small>/{intervalLabel(locale, plan.billing_interval)}</small>
               </div>
               <div className="feature-list-inline">
-                <span>{locale === "en-CA" ? "Priority level" : "Priorite"} {plan.priority_level}</span>
-                <span>{locale === "en-CA" ? "Response cap" : "Cap reponses"} {plan.response_limit ?? (locale === "en-CA" ? "Unlimited" : "Illimite")}</span>
-                <span>{locale === "en-CA" ? "Profile visibility boost" : "Visibilite profil renforcee"}</span>
+                <span>{locale === "en-CA" ? "Priority level" : "Priorité"} {plan.priority_level}</span>
+                <span>{locale === "en-CA" ? "Response cap" : "Cap réponses"} {plan.response_limit ?? (locale === "en-CA" ? "Unlimited" : "Illimité")}</span>
+                <span>{locale === "en-CA" ? "Profile visibility boost" : "Visibilité profil renforcée"}</span>
               </div>
             </article>
           ))}

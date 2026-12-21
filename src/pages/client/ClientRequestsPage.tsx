@@ -1233,7 +1233,7 @@ export function ClientRequestsPage() {
               <div className="stack">
                 <div className="wizard-heading">
                   <strong>{locale === "en-CA" ? "Where should the service happen?" : "Ou le service doit-il avoir lieu ?"}</strong>
-                  <p>{locale === "en-CA" ? "City is used for provider matching. The address stays optional to reduce friction." : "La ville sert au matching. L'adresse reste optionnelle pour reduire la friction."}</p>
+                  <p>{locale === "en-CA" ? "City is used for provider matching. The address stays optional to reduce friction." : "La ville sert au matching. L'adresse reste optionnelle pour réduire la friction."}</p>
                 </div>
 
                 <div className="wizard-choice-grid wizard-choice-grid-compact">
@@ -1258,8 +1258,8 @@ export function ClientRequestsPage() {
                     </select>
                   </label>
                   <label className="field-wide">
-                    <span>{locale === "en-CA" ? "Address or landmark (optional)" : "Adresse ou repere (optionnel)"}</span>
-                    <input onChange={(event) => updateDraft({ address: event.target.value })} placeholder={locale === "en-CA" ? "Apartment, access code, landmark..." : "Appartement, code d'acces, point de repere..."} value={draft.address} />
+                    <span>{locale === "en-CA" ? "Address or landmark (optional)" : "Adresse ou repère (optionnel)"}</span>
+                    <input onChange={(event) => updateDraft({ address: event.target.value })} placeholder={locale === "en-CA" ? "Apartment, access code, landmark..." : "Appartement, code d'accès, point de repère..."} value={draft.address} />
                   </label>
                 </div>
               </div>
@@ -1274,9 +1274,9 @@ export function ClientRequestsPage() {
 
                 <div className="wizard-suggestion-row">
                   {[
-                    locale === "en-CA" ? "Access is easier after 5 PM." : "L'acces est plus simple apres 17 h.",
-                    locale === "en-CA" ? "I would like a clean and careful finish." : "Je veux un resultat propre et soigne.",
-                    locale === "en-CA" ? "Please confirm the material needed." : "Merci de confirmer le materiel necessaire.",
+                    locale === "en-CA" ? "Access is easier after 5 PM." : "L'accès est plus simple après 17 h.",
+                    locale === "en-CA" ? "I would like a clean and careful finish." : "Je veux un résultat propre et soigne.",
+                    locale === "en-CA" ? "Please confirm the material needed." : "Merci de confirmer le matériel nécessaire.",
                   ].map((suggestion) => (
                     <button className="ghost-button" key={suggestion} onClick={() => appendSuggestion(suggestion)} type="button">
                       {suggestion}
@@ -1290,7 +1290,7 @@ export function ClientRequestsPage() {
                     <input onChange={(event) => updateDraft({ title: event.target.value })} placeholder={generatedTitle} value={draft.title} />
                   </label>
                   <label className="field-wide">
-                    <span>{locale === "en-CA" ? "Describe your need" : "Decrivez votre besoin"}</span>
+                    <span>{locale === "en-CA" ? "Describe your need" : "Décrivez votre besoin"}</span>
                     <textarea
                       minLength={10}
                       onChange={(event) => updateDraft({ description: event.target.value })}
@@ -1307,7 +1307,7 @@ export function ClientRequestsPage() {
               <div className="stack">
                 <div className="wizard-heading">
                   <strong>{locale === "en-CA" ? "When do you need this service?" : "Quand avez-vous besoin de ce service ?"}</strong>
-                  <p>{locale === "en-CA" ? "The clearer the timing, the faster providers can answer with a realistic quote." : "Plus le timing est clair, plus les prestataires peuvent repondre avec une offre realiste."}</p>
+                  <p>{locale === "en-CA" ? "The clearer the timing, the faster providers can answer with a realistic quote." : "Plus le timing est clair, plus les prestataires peuvent répondre avec une offre réaliste."}</p>
                 </div>
 
                 <div className="wizard-suggestion-row">
@@ -1331,7 +1331,7 @@ export function ClientRequestsPage() {
 
                 <div className="form-grid form-grid-pro">
                   <label>
-                    <span>{locale === "en-CA" ? "Preferred date" : "Date souhaitee"}</span>
+                    <span>{locale === "en-CA" ? "Preferred date" : "Date souhaitée"}</span>
                     <input onChange={(event) => updateDraft({ desiredDate: event.target.value })} type="date" value={draft.desiredDate} />
                   </label>
                   <label>
@@ -1343,7 +1343,7 @@ export function ClientRequestsPage() {
                     </select>
                   </label>
                   <label>
-                    <span>{locale === "en-CA" ? "Start time" : "Heure de debut"}</span>
+                    <span>{locale === "en-CA" ? "Start time" : "Heure de début"}</span>
                     <input onChange={(event) => updateDraft({ startTime: event.target.value })} type="time" value={draft.startTime} />
                   </label>
                   <label>
@@ -1357,13 +1357,13 @@ export function ClientRequestsPage() {
             {currentStep === "budget" ? (
               <div className="stack">
                 <div className="wizard-heading">
-                  <strong>{locale === "en-CA" ? "Budget helps filter serious replies" : "Le budget aide a filtrer les reponses serieuses"}</strong>
-                  <p>{locale === "en-CA" ? "Keep it optional, but adding a range often improves response quality." : "Laissez cette etape optionnelle, mais une fourchette aide souvent a recevoir de meilleures offres."}</p>
+                  <strong>{locale === "en-CA" ? "Budget helps filter serious replies" : "Le budget aide à filtrer les réponses sérieuses"}</strong>
+                  <p>{locale === "en-CA" ? "Keep it optional, but adding a range often improves response quality." : "Laissez cette étape optionnelle, mais une fourchette aide souvent à recevoir de meilleures offres."}</p>
                 </div>
 
                 <div className="form-grid form-grid-pro">
                   <label>
-                    <span>{locale === "en-CA" ? "Budget from (CAD)" : "Budget a partir de (CAD)"}</span>
+                    <span>{locale === "en-CA" ? "Budget from (CAD)" : "Budget à partir de (CAD)"}</span>
                     <input inputMode="decimal" min="0" onChange={(event) => updateDraft({ budgetMin: event.target.value })} placeholder="100" type="number" value={draft.budgetMin} />
                   </label>
                   <label>
@@ -1382,7 +1382,7 @@ export function ClientRequestsPage() {
 
                 {budgetMinCents != null && budgetMaxCents != null && budgetMaxCents < budgetMinCents ? (
                   <div className="notice notice-error">
-                    {locale === "en-CA" ? "The maximum budget should be higher than the minimum budget." : "Le budget maximum doit etre superieur au budget minimum."}
+                    {locale === "en-CA" ? "The maximum budget should be higher than the minimum budget." : "Le budget maximum doit être superieur au budget minimum."}
                   </div>
                 ) : null}
               </div>
@@ -1406,7 +1406,7 @@ export function ClientRequestsPage() {
                   </label>
                   <label className="field-wide">
                     <span>{locale === "en-CA" ? "What should providers notice?" : "Que doivent remarquer les prestataires ?"}</span>
-                    <textarea onChange={(event) => updateDraft({ photoNote: event.target.value })} placeholder={locale === "en-CA" ? "Example: the leak is under the sink, the damaged wall is behind the washer..." : "Ex. la fuite est sous l'evier, le mur abime est derriere la laveuse..."} value={draft.photoNote} />
+                    <textarea onChange={(event) => updateDraft({ photoNote: event.target.value })} placeholder={locale === "en-CA" ? "Example: the leak is under the sink, the damaged wall is behind the washer..." : "Ex. la fuite est sous l'évier, le mur abîmé est derrière la laveuse..."} value={draft.photoNote} />
                   </label>
                 </div>
 
@@ -1416,8 +1416,8 @@ export function ClientRequestsPage() {
                   </div>
                 ) : (
                   <div className="empty-state empty-state-soft">
-                    <strong>{locale === "en-CA" ? "No photo selected yet" : "Aucune photo selectionnee pour l'instant"}</strong>
-                    <p>{locale === "en-CA" ? "You can keep going without photos if the request is already clear enough." : "Vous pouvez continuer sans photo si la demande est deja assez claire."}</p>
+                    <strong>{locale === "en-CA" ? "No photo selected yet" : "Aucune photo sélectionnée pour l'instant"}</strong>
+                    <p>{locale === "en-CA" ? "You can keep going without photos if the request is already clear enough." : "Vous pouvez continuer sans photo si la demande est déjà assez claire."}</p>
                   </div>
                 )}
               </div>
@@ -1426,11 +1426,11 @@ export function ClientRequestsPage() {
             {currentStep === "review" ? (
               <div className="stack">
                 <div className="wizard-heading">
-                  <strong>{editingDraftId ? (locale === "en-CA" ? "Review your changes" : "Verifier les modifications") : (locale === "en-CA" ? "Review before publishing" : "Verifier avant de publier")}</strong>
+                  <strong>{editingDraftId ? (locale === "en-CA" ? "Review your changes" : "Vérifier les modifications") : (locale === "en-CA" ? "Review before publishing" : "Vérifier avant de publier")}</strong>
                   <p>{editingRequestStatus === "published"
-                    ? (locale === "en-CA" ? "Save changes to update your published request. It will remain visible to providers." : "Enregistrez les modifications pour mettre a jour votre demande publiee. Elle restera visible par les prestataires.")
+                    ? (locale === "en-CA" ? "Save changes to update your published request. It will remain visible to providers." : "Enregistrez les modifications pour mettre à jour votre demande publiée. Elle restera visible par les prestataires.")
                     : editingDraftId
-                      ? (locale === "en-CA" ? "Save changes to update this draft. You can publish it afterwards from your requests list." : "Enregistrez les modifications pour mettre a jour ce brouillon. Vous pourrez le publier ensuite depuis la liste.")
+                      ? (locale === "en-CA" ? "Save changes to update this draft. You can publish it afterwards from your requests list." : "Enregistrez les modifications pour mettre à jour ce brouillon. Vous pourrez le publier ensuite depuis la liste.")
                       : (locale === "en-CA" ? "Review everything before publishing so nothing is missed." : "Relisez tout avant de publier pour ne rien oublier.")
                   }</p>
                 </div>
@@ -1481,7 +1481,7 @@ export function ClientRequestsPage() {
                 >
                   {editingDraftId
                     ? (locale === "en-CA" ? "Cancel" : "Annuler")
-                    : (locale === "en-CA" ? "Reset draft" : "Reinitialiser le brouillon")}
+                    : (locale === "en-CA" ? "Reset draft" : "Réinitialiser le brouillon")}
                 </button>
 
                 {currentStep !== "review" ? (

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
 import { AppIcon, type AppIconName } from "../../app/AppIcon";
-import { isMissionActive, StatusChip } from "../shared/Shared";
+import { EmptyState, isMissionActive, PageHeader, StatusChip } from "../shared/Shared";
 
 function formatDate(value: string | null | undefined, locale: string) {
   if (!value) return "";
@@ -67,6 +67,32 @@ export function ClientDashboardPage() {
   }, [requests, missions, locale]);
 
   const firstName = session?.user.first_name || "";
+
+  // Prochaine action recommandée : l'utilisateur sait toujours quoi faire ensuite.
+  const nextAction = useMemo(() => {
+    const withOffers = activeRequests.find((request) => Number(request.offers_count ?? 0) > 0 && request.status !== "awarded");
+    if (withOffers) {
+      const count = Number(withOffers.offers_count);
+      return {
+        icon: "messages" as AppIconName,
+        title: L(`${count} offre${count > 1 ? "s" : ""} à comparer`, `${count} offer${count > 1 ? "s" : ""} to compare`),
+        body: L(`Pour « ${withOffers.title} ». Comparez le prix, le délai et les avis, puis choisissez votre prestataire.`, `For "${withOffers.title}". Compare price, timing and reviews, then pick your provider.`),
+        cta: L("Comparer les offres", "Compare offers"),
+        href: `/${locale}/app/demandes`,
+      };
+    }
+    const draft = customRequests.find((request) => request.status === "draft");
+    if (draft) {
+      return {
+        icon: "requests" as AppIconName,
+        title: L("Une demande n'est pas encore publiée", "A request isn't published yet"),
+        body: L(`« ${draft.title} » est en brouillon : les prestataires ne la voient pas encore.`, `"${draft.title}" is a draft: providers can't see it yet.`),
+        cta: L("Terminer et publier", "Finish and publish"),
+        href: `/${locale}/app/demandes`,
+      };
+    }
+    return null;
+  }, [activeRequests, customRequests, locale]);
   const kindLabel: Record<Activity["kind"], string> = {
     order: L("Commande", "Order"),
     request: L("Demande", "Request"),
@@ -83,14 +109,26 @@ export function ClientDashboardPage() {
 
   return (
     <section className="stack stack-xl dashboard-page">
-      <header className="page-title">
-        <h1>{L("Bonjour", "Hello")} {firstName} <span aria-hidden="true">👋</span></h1>
-        <p>
-          {session?.user.is_provider_enabled
-            ? L("Votre espace Jobizy (Client & Prestataire)", "Your Jobizy space (Client & Provider)")
-            : L("Votre espace Jobizy", "Your Jobizy space")}
-        </p>
-      </header>
+      <PageHeader
+        title={<>{L("Bonjour", "Hello")} {firstName}</>}
+        subtitle={L("Suivez vos demandes, vos commandes et vos missions au même endroit.", "Track your requests, orders and jobs in one place.")}
+      />
+
+      {nextAction ? (
+        <div className="callout callout-action">
+          <AppIcon className="callout-icon" name={nextAction.icon} />
+          <div>
+            <strong>{nextAction.title}</strong>
+            <p>{nextAction.body}</p>
+          </div>
+          <div className="callout-actions">
+            <button className="primary-button" onClick={() => navigate(nextAction.href)} type="button">
+              {nextAction.cta}
+              <AppIcon className="button-icon" name="arrow-right" />
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       <div className="dash-stats">
         {stats.map((item) => (
@@ -123,10 +161,11 @@ export function ClientDashboardPage() {
           </button>
         </div>
         {activity.length === 0 ? (
-          <div className="activity-empty">
-            <strong>{L("Aucune activité pour l'instant.", "No activity yet.")}</strong>
-            <p>{L("Commandez un service à prix fixe ou publiez une demande pour commencer.", "Order a fixed-price service or post a request to get started.")}</p>
-          </div>
+          <EmptyState
+            icon="spark"
+            title={L("Aucune activité pour l'instant.", "No activity yet.")}
+            body={L("Commandez un service à prix fixe ou publiez une demande sur mesure : vos suivis apparaîtront ici.", "Order a fixed-price service or post a custom request: your updates will show up here.")}
+          />
         ) : (
           <ul className="activity-list">
             {activity.map((item) => (

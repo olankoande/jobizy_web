@@ -5,7 +5,7 @@ import { useApp } from "../../app/AppProvider";
 import { ProviderOnboarding } from "../../components/ProviderOnboarding";
 import { getAvailabilities, getProviderServices, getProviderZones } from "../../lib/api";
 import { AppIcon } from "../../app/AppIcon";
-import { ActionAssistant, statusLabel, urgencyLabel, EmptyState, isMissionActive, isMissionCompleted, SectionIntro, StatCard, ToneCard } from "../shared/Shared";
+import { urgencyLabel, EmptyState, isMissionActive, isMissionCompleted, PageHeader, StatCard } from "../shared/Shared";
 
 function formatDate(value?: string | null) {
   if (!value) return "-";
@@ -14,10 +14,11 @@ function formatDate(value?: string | null) {
 
 export function ProviderDashboardPage() {
   const navigate = useNavigate();
-  const { locale, session, matches, missions, subscriptions, providerProfile } = useApp();
+  const { locale, session, matches, missions, subscriptions, plans, providerProfile } = useApp();
   const [hasServices, setHasServices] = useState(false);
   const [hasZones, setHasZones] = useState(false);
   const [hasAvailability, setHasAvailability] = useState(false);
+  const [setupLoaded, setSetupLoaded] = useState(false);
 
   useEffect(() => {
     if (!session) return;
@@ -29,6 +30,7 @@ export function ProviderDashboardPage() {
       setHasServices(svcs.filter((s: any) => s.status === "active").length > 0);
       setHasZones(zones.length > 0);
       setHasAvailability(avails.some((a: any) => a.is_active));
+      setSetupLoaded(true);
     });
   }, [session, locale]);
 
@@ -45,97 +47,79 @@ export function ProviderDashboardPage() {
   const L = (fr: string, en: string) => (locale === "en-CA" ? en : fr);
   const currentSubscription = subscriptions.find((subscription) => ["active", "trial", "past_due"].includes(subscription.status)) ?? null;
   const currentPlan = currentSubscription?.plan_name ?? currentSubscription?.plan_code ?? (locale === "en-CA" ? "Free" : "Gratuit");
-  const responseLimit = currentSubscription?.response_limit ?? null;
+  const freePlan = plans.find((plan) => plan.code === "free" || plan.price_cents === 0);
+  const responseLimit = currentSubscription ? currentSubscription.response_limit ?? null : freePlan?.response_limit ?? null;
   const remainingResponses = responseLimit == null ? null : Math.max(responseLimit - answeredCount, 0);
 
-  const recentActivity = useMemo(
-    () => [
-      ...hotRequests.slice(0, 2).map((match) => ({
-        id: `hot-${match.id}`,
-        title: locale === "en-CA" ? "New available request" : "Nouvelle demande disponible",
-        body: match.request_title || match.title || (locale === "en-CA" ? "Local opportunity ready for reply." : "Opportunite locale prete pour reponse."),
-        meta: `${urgencyLabel(locale, match.urgency)} • ${formatDate(match.desired_date)}`,
-      })),
-      ...missions.slice(0, 2).map((mission) => ({
-        id: `mission-${mission.id}`,
-        title: locale === "en-CA" ? "Mission update" : "Mise a jour mission",
-        body: `${mission.request_title || mission.service_name || "Mission"} · ${statusLabel(locale, mission.status)}`,
-        meta: formatDate(mission.created_at),
-      })),
-    ].slice(0, 4),
-    [hotRequests, locale, missions],
-  );
-
-  const profileCompletionItems = [
-    providerProfile?.display_name
-      ? locale === "en-CA"
-        ? "Public name is visible"
-        : "Le nom public est visible"
-      : locale === "en-CA"
-        ? "Add a public display name"
-        : "Ajouter un nom public",
-    providerProfile?.description
-      ? locale === "en-CA"
-        ? "Description is ready"
-        : "La description est prete"
-      : locale === "en-CA"
-        ? "Add a stronger provider description"
-        : "Ajouter une description prestataire plus forte",
-    providerProfile?.verification_status === "verified"
-      ? locale === "en-CA"
-        ? "Verification strengthens trust"
-        : "La verification renforce la confiance"
-      : locale === "en-CA"
-        ? "Finish verification to increase credibility"
-        : "Finaliser la verification pour gagner en credibilite",
+  const profileChecks = [
+    { done: Boolean(providerProfile?.display_name), label: L("Nom public affiché", "Public name shown") },
+    { done: Boolean(providerProfile?.description), label: L("Description de vos services", "Description of your services") },
+    { done: Boolean(providerProfile?.logo_url), label: L("Photo ou logo", "Photo or logo") },
+    { done: providerProfile?.verification_status === "verified", label: L("Profil vérifié", "Verified profile") },
   ];
+  const profileScore = Math.round((profileChecks.filter((item) => item.done).length / profileChecks.length) * 100);
 
   return (
     <section className="stack stack-xl">
-      <ProviderOnboarding
-        locale={locale}
-        providerProfile={providerProfile}
-        hasServices={hasServices}
-        hasZones={hasZones}
-        hasAvailability={hasAvailability}
-        hasSentOffer={answeredCount > 0}
+      <PageHeader
+        title={<>{L("Bonjour", "Hello")} {session?.user.first_name}</>}
+        subtitle={hotRequests.length > 0
+          ? L(`${hotRequests.length} demande${hotRequests.length > 1 ? "s attendent" : " attend"} votre réponse.`, `${hotRequests.length} request${hotRequests.length > 1 ? "s are" : " is"} waiting for your reply.`)
+          : L("Voici un aperçu de votre activité.", "Here is an overview of your activity.")}
+        actions={
+          <button className="plan-badge" onClick={() => navigate(`/${locale}/pro/abonnement`)} type="button">
+            <AppIcon className="button-icon" name="subscription" />
+            <span>
+              <strong>{L("Forfait", "Plan")} {currentPlan}</strong>
+              {currentSubscription?.ends_at ? <small>{currentSubscription.cancel_at_period_end ? L("Jusqu'au", "Until") : L("Renouvellement le", "Renews on")} {formatDate(currentSubscription.ends_at)}</small> : <small>{L("Gérer mon forfait", "Manage my plan")}</small>}
+            </span>
+          </button>
+        }
       />
 
-      <header className="dash-header">
-        <div>
-          <h1>{L("Bonjour", "Hello")} {session?.user.first_name} <span aria-hidden="true">👋</span></h1>
-          <p>{L("Voici un aperçu de votre activité.", "Here is an overview of your activity.")}</p>
-        </div>
-        <button className="plan-badge" onClick={() => navigate(`/${locale}/pro/abonnement`)} type="button">
-          <AppIcon className="button-icon" name="subscription" />
-          <span>
-            <strong>{L("Plan", "Plan")} {currentPlan}</strong>
-            {currentSubscription?.ends_at ? <small>{currentSubscription.cancel_at_period_end ? L("Jusqu'au", "Until") : L("Renouvellement le", "Renews on")} {formatDate(currentSubscription.ends_at)}</small> : <small>{L("Gérer mon plan", "Manage my plan")}</small>}
-          </span>
-        </button>
-      </header>
+      {setupLoaded ? (
+        <ProviderOnboarding
+          locale={locale}
+          providerProfile={providerProfile}
+          hasServices={hasServices}
+          hasZones={hasZones}
+          hasAvailability={hasAvailability}
+          hasSentOffer={answeredCount > 0}
+        />
+      ) : null}
 
       <div className="kpi-row">
-        <StatCard icon="requests" label={L("Demandes disponibles", "Available requests")} value={String(hotRequests.length)} tone="action" />
-        <StatCard icon="messages" label={L("Réponses envoyées", "Replies sent")} value={String(answeredCount)} tone="info" />
-        <StatCard icon="mission" label={L("Missions en cours", "Missions in progress")} value={String(activeMissions)} tone="support" />
-        <StatCard icon="check" label={L("Missions terminées", "Completed missions")} value={String(completedMissions)} tone="trust" />
+        <button className="kpi-link" onClick={() => navigate(`/${locale}/pro/demandes`)} type="button">
+          <StatCard icon="spark" label={L("Demandes à traiter", "Requests to handle")} value={String(hotRequests.length)} tone="action" />
+        </button>
+        <button className="kpi-link" onClick={() => navigate(`/${locale}/pro/reponses`)} type="button">
+          <StatCard icon="requests" label={L("Offres envoyées", "Offers sent")} value={String(answeredCount)} tone="info" />
+        </button>
+        <button className="kpi-link" onClick={() => navigate(`/${locale}/pro/missions`)} type="button">
+          <StatCard icon="briefcase" label={L("Missions en cours", "Jobs in progress")} value={String(activeMissions)} tone="support" />
+        </button>
+        <button className="kpi-link" onClick={() => navigate(`/${locale}/pro/missions`)} type="button">
+          <StatCard icon="check" label={L("Missions terminées", "Completed jobs")} value={String(completedMissions)} tone="trust" />
+        </button>
       </div>
 
       <section className="panel panel-clean">
         <div className="section-head">
           <h2>{L("Nouvelles demandes près de vous", "New requests near you")}</h2>
-          <button className="text-link-button" onClick={() => navigate(`/${locale}/pro/demandes`)} type="button">
-            {L("Voir tout", "See all")} →
-          </button>
+          {hotRequests.length > 0 ? (
+            <button className="text-link-button" onClick={() => navigate(`/${locale}/pro/demandes`)} type="button">
+              {L("Tout voir", "See all")} <AppIcon name="arrow-right" />
+            </button>
+          ) : null}
         </div>
         {hotRequests.length === 0 ? (
           <EmptyState
-            title={L("Pas de nouvelle demande pour l'instant.", "No new request right now.")}
-            body={L("Complétez votre profil et gardez les notifications actives pour recevoir les prochaines demandes.", "Complete your profile and keep notifications on to receive the next requests.")}
+            icon="spark"
+            title={L("Aucune nouvelle demande pour l'instant.", "No new requests right now.")}
+            body={L("Les demandes apparaissent ici selon vos services, vos zones et vos disponibilités. Plus votre profil est complet, plus vous en recevez.", "Requests show up here based on your services, areas and availability. The more complete your profile, the more you receive.")}
             action={
-              <button className="primary-button" onClick={() => navigate(`/${locale}/pro/profil`)} type="button">
-                {L("Compléter mon profil", "Complete my profile")}
+              <button className="secondary-button" onClick={() => navigate(`/${locale}/pro/services`)} type="button">
+                {L("Vérifier mes services", "Check my services")}
               </button>
             }
           />
@@ -145,16 +129,16 @@ export function ProviderDashboardPage() {
               <article className="row-card" key={match.id}>
                 <span className="row-card-icon"><AppIcon name="requests" /></span>
                 <div className="row-card-main">
-                  <strong>{match.request_title || match.title || `Demande ${match.request_id}`}</strong>
+                  <strong>{match.request_title || match.title || L("Demande", "Request")}</strong>
                   <span className="row-card-meta">
                     <AppIcon className="meta-icon" name="calendar" /> {formatDate(match.desired_date)}
                     {match.description ? <> · {match.description.slice(0, 70)}{match.description.length > 70 ? "…" : ""}</> : null}
                   </span>
                 </div>
                 <div className="row-card-side">
-                  {match.urgency && match.urgency !== "normal" ? <span className="count-chip count-chip-brand">{urgencyLabel(locale, match.urgency)}</span> : null}
+                  {match.urgency && !["normal", "standard"].includes(match.urgency) ? <span className="count-chip count-chip-brand">{urgencyLabel(locale, match.urgency)}</span> : null}
                   <button className="primary-button compact-button" onClick={() => navigate(`/${locale}/pro/demandes`)} type="button">
-                    {L("Répondre", "Reply")}
+                    {L("Envoyer une offre", "Send an offer")}
                   </button>
                 </div>
               </article>
@@ -164,60 +148,49 @@ export function ProviderDashboardPage() {
       </section>
 
       <section className="dashboard-grid">
-        <ActionAssistant
-          action={
-            <div className="button-group">
-              <button className="secondary-button" onClick={() => navigate(`/${locale}/pro/profil`)} type="button">
-                {locale === "en-CA" ? "Improve profile" : "Ameliorer le profil"}
-              </button>
-              <button className="ghost-button" onClick={() => navigate(`/${locale}/pro/reputation`)} type="button">
-                {locale === "en-CA" ? "Open reviews" : "Voir les avis"}
-              </button>
+        <article className="panel panel-clean">
+          <div className="section-head">
+            <div>
+              <h2>{L("Profil public", "Public profile")}</h2>
+              <p className="section-copy">{L("Un profil complet inspire confiance et vous fait gagner plus de missions.", "A complete profile builds trust and wins you more jobs.")}</p>
             </div>
-          }
-          body={locale === "en-CA" ? "A complete profile, fast replies and good reviews help you win more missions." : "Un profil complet, des réponses rapides et de bons avis vous aident à décrocher plus de missions."}
-          icon="provider"
-          items={profileCompletionItems}
-          title={locale === "en-CA" ? "Provider checklist" : "Checklist prestataire"}
-          tone="support"
-        />
-
-        <ToneCard className="tabular-card" tone="action">
-          <p className="eyebrow">{locale === "en-CA" ? "Upgrade lever" : "Levier d'upgrade"}</p>
-          <div className="tabular-row"><strong>{locale === "en-CA" ? "Current plan" : "Plan actuel"}</strong><span>{currentPlan}</span></div>
-          <div className="tabular-row"><strong>{locale === "en-CA" ? "Replies remaining" : "Reponses restantes"}</strong><span>{remainingResponses == null ? (locale === "en-CA" ? "Unlimited" : "Illimitees") : remainingResponses}</span></div>
-          <div className="chip-row">
-            <span className="status-chip status-chip-brand">{locale === "en-CA" ? "Priority requests" : "Demandes prioritaires"}</span>
-            <span className="status-chip">{locale === "en-CA" ? "Visibility boost" : "Boost de visibilite"}</span>
-            <span className="status-chip">{locale === "en-CA" ? "Faster growth" : "Croissance plus rapide"}</span>
+            <span className="score-ring" style={{ ["--score" as string]: `${profileScore}%` }}>{profileScore}%</span>
           </div>
+          <ul className="check-list">
+            {profileChecks.map((item) => (
+              <li className={item.done ? "check-list-done" : ""} key={item.label}>
+                <span className="check-list-dot">{item.done ? <AppIcon name="check" /> : null}</span>
+                {item.label}
+              </li>
+            ))}
+          </ul>
           <div className="cta-row">
-            <button className="primary-button" onClick={() => navigate(`/${locale}/pro/abonnement`)} type="button">
-              {locale === "en-CA" ? "See plans" : "Voir les abonnements"}
+            <button className="secondary-button" onClick={() => navigate(`/${locale}/pro/profil`)} type="button">
+              {profileScore === 100 ? L("Voir mon profil", "View my profile") : L("Compléter mon profil", "Complete my profile")}
+            </button>
+            <button className="ghost-button" onClick={() => navigate(`/${locale}/pro/reputation`)} type="button">
+              {L("Avis reçus", "Reviews")}
             </button>
           </div>
-        </ToneCard>
-      </section>
+        </article>
 
-      <section className="panel panel-clean">
-        <SectionIntro eyebrow={locale === "en-CA" ? "Recent activity" : "Activite recente"} title={locale === "en-CA" ? "What moved recently" : "Ce qui a bouge recemment"} />
-        <div className="stack">
-          {recentActivity.length === 0 ? (
-            <EmptyState title={locale === "en-CA" ? "No recent activity yet." : "Pas encore d'activite recente."} />
-          ) : (
-            recentActivity.map((item) => (
-              <article className="list-card" key={item.id}>
-                <div className="service-card-header">
-                  <div>
-                    <strong>{item.title}</strong>
-                    <p>{item.body}</p>
-                  </div>
-                  <span className="status-chip">{item.meta}</span>
-                </div>
-              </article>
-            ))
-          )}
-        </div>
+        <article className="panel panel-clean">
+          <div className="section-head">
+            <div>
+              <h2>{L("Votre forfait", "Your plan")}</h2>
+              <p className="section-copy">{L("Un forfait supérieur vous donne plus de réponses et une meilleure place dans les résultats.", "A higher plan gives you more replies and a better position in results.")}</p>
+            </div>
+          </div>
+          <dl className="fact-list">
+            <div><dt>{L("Forfait actuel", "Current plan")}</dt><dd>{currentPlan}</dd></div>
+            <div><dt>{L("Réponses restantes", "Replies left")}</dt><dd>{remainingResponses == null ? L("Illimitées", "Unlimited") : remainingResponses}</dd></div>
+          </dl>
+          <div className="cta-row">
+            <button className="primary-button" onClick={() => navigate(`/${locale}/pro/abonnement`)} type="button">
+              {L("Comparer les forfaits", "Compare plans")}
+            </button>
+          </div>
+        </article>
       </section>
     </section>
   );

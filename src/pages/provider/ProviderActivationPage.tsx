@@ -258,7 +258,7 @@ export function ProviderActivationPage() {
         setActivationRefreshWarning(
           locale === "en-CA"
             ? "Your provider profile is active, but some dashboard data could not be refreshed right away."
-            : "Votre profil prestataire est actif, mais certaines donnees n'ont pas pu etre rafraichies tout de suite.",
+            : "Votre profil prestataire est actif, mais certaines données n'ont pas pu être rafraîchies tout de suite.",
         );
       }
     } catch (err: any) {
@@ -275,21 +275,21 @@ export function ProviderActivationPage() {
         "Grow revenue at your own pace",
       ]
     : [
-        "Recevez des demandes qualifiees pres de chez vous",
-        "Repondez directement aux clients avec un contexte clair",
-        "Developpez vos revenus a votre rythme",
+        "Recevez des demandes qualifiées près de chez vous",
+        "Répondez directement aux clients avec un contexte clair",
+        "Développez vos revenus à votre rythme",
       ];
 
   const socialProof = locale === "en-CA"
     ? [
         { label: "Active providers", value: `+${Math.max(1000, services.length * 20)}` },
-        { label: "New leads today", value: `${Math.max(5, matches.length || 5)}` },
-        { label: "Visible local ROI", value: "4.8/5" },
+        { label: "New requests today", value: `${Math.max(5, matches.length || 5)}` },
+        { label: "Average rating", value: "4.8/5" },
       ]
     : [
         { label: "Prestataires actifs", value: `+${Math.max(1000, services.length * 20)}` },
-        { label: "Nouveaux leads aujourd'hui", value: `${Math.max(5, matches.length || 5)}` },
-        { label: "ROI local visible", value: "4.8/5" },
+        { label: "Nouvelles demandes aujourd'hui", value: `${Math.max(5, matches.length || 5)}` },
+        { label: "Note moyenne", value: "4.8/5" },
       ];
 
   return (
@@ -298,7 +298,7 @@ export function ProviderActivationPage() {
         <SectionIntro
           eyebrow={locale === "en-CA" ? "Provider activation" : "Activation prestataire"}
           title={locale === "en-CA" ? "Gain clients with Jobizy" : "Gagnez des clients avec Jobizy"}
-          body={locale === "en-CA" ? "Receive requests from nearby clients, activate your profile quickly and move naturally toward the right plan as volume grows." : "Recevez des demandes de clients proches, activez votre profil rapidement et avancez naturellement vers le bon plan a mesure que le volume augmente."}
+          body={locale === "en-CA" ? "Receive requests from nearby clients, activate your profile quickly and move naturally toward the right plan as volume grows." : "Recevez des demandes de clients proches, activez votre profil rapidement et avancez naturellement vers le bon plan à mesure que le volume augmente."}
           aside={
             <button className="primary-button" onClick={() => setCurrentStep("services")} type="button">
               {locale === "en-CA" ? "Activate my provider profile" : "Activer mon profil prestataire"}
@@ -309,7 +309,7 @@ export function ProviderActivationPage() {
         <div className="hero-panel">
           {socialProof.map((item, index) => (
             <StatCard
-              detail={index === 0 ? (locale === "en-CA" ? "Marketplace traction" : "Traction marketplace") : index === 1 ? (locale === "en-CA" ? "Immediate opportunities" : "Opportunites immediates") : (locale === "en-CA" ? "Trust signal" : "Signal de confiance")}
+              detail={index === 0 ? (locale === "en-CA" ? "Marketplace traction" : "Traction marketplace") : index === 1 ? (locale === "en-CA" ? "Immediate opportunities" : "Opportunités immediates") : (locale === "en-CA" ? "Trust signal" : "Signal de confiance")}
               key={item.label}
               label={item.label}
               tone={index === 1 ? "action" : index === 2 ? "trust" : "info"}
@@ -333,8 +333,8 @@ export function ProviderActivationPage() {
             <p className="eyebrow">{locale === "en-CA" ? "Why this feels safe" : "Pourquoi c'est rassurant"}</p>
             <div className="assistant-list">
               <div className="assistant-item"><span>{locale === "en-CA" ? "One account, quick activation, no technical setup" : "Un seul compte, activation rapide, pas de mise en place technique"}</span></div>
-              <div className="assistant-item"><span>{locale === "en-CA" ? "Start free, upgrade only when the opportunity is visible" : "Commencez gratuitement, upgradez seulement quand l'opportunite est visible"}</span></div>
-              <div className="assistant-item"><span>{locale === "en-CA" ? "See demand immediately after activation" : "Voyez la demande juste apres l'activation"}</span></div>
+              <div className="assistant-item"><span>{locale === "en-CA" ? "Start free, upgrade only when the opportunity is visible" : "Commencez gratuitement, upgradez seulement quand l'opportunité est visible"}</span></div>
+              <div className="assistant-item"><span>{locale === "en-CA" ? "See demand immediately after activation" : "Voyez la demande juste après l'activation"}</span></div>
             </div>
           </article>
         </div>
@@ -370,13 +370,13 @@ export function ProviderActivationPage() {
             {currentStep === "benefits" ? (
               <div className="stack">
                 <div className="wizard-heading">
-                  <strong>{locale === "en-CA" ? "This is a business opportunity, not just a technical setup" : "C'est une opportunite business, pas juste une action technique"}</strong>
-                  <p>{locale === "en-CA" ? "Jobizy is here to help you capture local demand, build trust and move toward recurring revenue." : "Jobizy est la pour vous aider a capter la demande locale, creer de la confiance et aller vers un revenu recurrent."}</p>
+                  <strong>{locale === "en-CA" ? "This is a business opportunity, not just a technical setup" : "C'est une opportunité business, pas juste une action technique"}</strong>
+                  <p>{locale === "en-CA" ? "Jobizy is here to help you capture local demand, build trust and move toward recurring revenue." : "Jobizy est là pour vous aider à capter la demande locale, créer de la confiance et aller vers un revenu récurrent."}</p>
                 </div>
                 <div className="steps-rail">
-                  <article className="step-card-pro"><span>01</span><strong>{locale === "en-CA" ? "Activate your provider side" : "Activez votre espace prestataire"}</strong><p>{locale === "en-CA" ? "A few focused steps replace the old flat setup form." : "Quelques etapes ciblees remplacent l'ancien formulaire plat."}</p></article>
-                  <article className="step-card-pro"><span>02</span><strong>{locale === "en-CA" ? "Show what you do and where" : "Montrez ce que vous faites et ou"}</strong><p>{locale === "en-CA" ? "Services, city and availability shape the matching quality." : "Services, ville et disponibilite structurent la qualite du matching."}</p></article>
-                  <article className="step-card-pro"><span>03</span><strong>{locale === "en-CA" ? "See leads and choose your plan" : "Voyez les leads et choisissez votre plan"}</strong><p>{locale === "en-CA" ? "Immediate visibility makes the upgrade path easier to justify." : "Une visibilite immediate rend l'upgrade plus facile a justifier."}</p></article>
+                  <article className="step-card-pro"><span>01</span><strong>{locale === "en-CA" ? "Activate your provider side" : "Activez votre espace prestataire"}</strong><p>{locale === "en-CA" ? "A few focused steps replace the old flat setup form." : "Quelques étapes ciblées remplacent l'ancien formulaire plat."}</p></article>
+                  <article className="step-card-pro"><span>02</span><strong>{locale === "en-CA" ? "Show what you do and where" : "Montrez ce que vous faites et ou"}</strong><p>{locale === "en-CA" ? "Services, city and availability shape the matching quality." : "Services, ville et disponibilité structurent la qualité du matching."}</p></article>
+                  <article className="step-card-pro"><span>03</span><strong>{locale === "en-CA" ? "See leads and choose your plan" : "Voyez les leads et choisissez votre plan"}</strong><p>{locale === "en-CA" ? "Immediate visibility makes the upgrade path easier to justify." : "Une visibilité immédiate rend l'upgrade plus facile a justifier."}</p></article>
                 </div>
               </div>
             ) : null}
@@ -385,7 +385,7 @@ export function ProviderActivationPage() {
               <div className="stack">
                 <div className="wizard-heading">
                   <strong>{locale === "en-CA" ? "Which services do you offer?" : "Quels services proposez-vous ?"}</strong>
-                  <p>{locale === "en-CA" ? "Select the offers you want Jobizy to match first. Start narrow, then expand later." : "Selectionnez les offres que Jobizy doit matcher en premier. Commencez simple, puis elargissez plus tard."}</p>
+                  <p>{locale === "en-CA" ? "Select the offers you want Jobizy to match first. Start narrow, then expand later." : "Sélectionnez les offres que Jobizy doit matcher en premier. Commencez simple, puis élargissez plus tard."}</p>
                 </div>
                 <div className="wizard-choice-grid">
                   {services.slice(0, 12).map((service) => (
@@ -396,7 +396,7 @@ export function ProviderActivationPage() {
                       type="button"
                     >
                       <strong>{service.name}</strong>
-                      <span>{service.marketing_title || service.description || (locale === "en-CA" ? "Qualified demand" : "Demande qualifiee")}</span>
+                      <span>{service.marketing_title || service.description || (locale === "en-CA" ? "Qualified demand" : "Demande qualifiée")}</span>
                     </button>
                   ))}
                 </div>
@@ -429,7 +429,7 @@ export function ProviderActivationPage() {
               <div className="stack">
                 <div className="wizard-heading">
                   <strong>{locale === "en-CA" ? "Build a profile clients can trust" : "Construisez un profil auquel les clients font confiance"}</strong>
-                  <p>{locale === "en-CA" ? "Keep it short and commercial: what you do, your experience and why clients can feel safe choosing you." : "Restez court et commercial : ce que vous faites, votre experience et pourquoi le client peut vous choisir en confiance."}</p>
+                  <p>{locale === "en-CA" ? "Keep it short and commercial: what you do, your experience and why clients can feel safe choosing you." : "Restez court et commercial : ce que vous faites, votre expérience et pourquoi le client peut vous choisir en confiance."}</p>
                 </div>
                 <div className="form-grid form-grid-pro">
                   <label>
@@ -442,7 +442,7 @@ export function ProviderActivationPage() {
                   </label>
                   <label>
                     <span>{locale === "en-CA" ? "Experience" : "Experience"}</span>
-                    <input onChange={(event) => updateDraft({ experience: event.target.value })} placeholder={locale === "en-CA" ? "5 years in residential repairs" : "5 ans en reparation residentielle"} value={draft.experience} />
+                    <input onChange={(event) => updateDraft({ experience: event.target.value })} placeholder={locale === "en-CA" ? "5 years in residential repairs" : "5 ans en réparation résidentielle"} value={draft.experience} />
                   </label>
                   <label>
                     <span>{locale === "en-CA" ? "Photo assets (optional)" : "Photos preparees (optionnel)"}</span>
@@ -465,8 +465,8 @@ export function ProviderActivationPage() {
             {currentStep === "availability" ? (
               <div className="stack">
                 <div className="wizard-heading">
-                  <strong>{locale === "en-CA" ? "When are you usually available?" : "Quand etes-vous generalement disponible ?"}</strong>
-                  <p>{locale === "en-CA" ? "You can keep it simple. The goal is to help Jobizy surface relevant requests fast." : "Vous pouvez rester simple. Le but est d'aider Jobizy a faire remonter vite les bonnes demandes."}</p>
+                  <strong>{locale === "en-CA" ? "When are you usually available?" : "Quand etes-vous généralement disponible ?"}</strong>
+                  <p>{locale === "en-CA" ? "You can keep it simple. The goal is to help Jobizy surface relevant requests fast." : "Vous pouvez rester simple. Le but est d'aider Jobizy à faire remonter vite les bonnes demandes."}</p>
                 </div>
                 <div className="wizard-suggestion-row">
                   <button className={draft.allWeek ? "nav-chip nav-chip-active" : "nav-chip"} onClick={() => updateDraft({ allWeek: !draft.allWeek })} type="button">
@@ -483,13 +483,13 @@ export function ProviderActivationPage() {
                       type="button"
                     >
                       <strong>{weekdayLabel(day, locale)}</strong>
-                      <span>{locale === "en-CA" ? "Receiving opportunities" : "Reception des opportunites"}</span>
+                      <span>{locale === "en-CA" ? "Receiving opportunities" : "Réception des opportunités"}</span>
                     </button>
                   ))}
                 </div>
                 <div className="form-grid form-grid-pro">
                   <label>
-                    <span>{locale === "en-CA" ? "Start time" : "Heure de debut"}</span>
+                    <span>{locale === "en-CA" ? "Start time" : "Heure de début"}</span>
                     <input onChange={(event) => updateDraft({ startTime: event.target.value })} type="time" value={draft.startTime} />
                   </label>
                   <label>
@@ -504,11 +504,11 @@ export function ProviderActivationPage() {
               <div className="stack">
                 <div className="wizard-heading">
                   <strong>{locale === "en-CA" ? "Validate your provider activation" : "Validez votre activation prestataire"}</strong>
-                  <p>{locale === "en-CA" ? "This recap turns the setup into a business-ready profile instead of a technical checklist." : "Ce recapitulatif transforme la configuration en profil business plutot qu'en simple checklist technique."}</p>
+                  <p>{locale === "en-CA" ? "This recap turns the setup into a business-ready profile instead of a technical checklist." : "Ce récapitulatif transforme la configuration en profil business plutôt qu'en simple checklist technique."}</p>
                 </div>
                 <div className="review-grid">
                   <article className="tabular-card tabular-card-soft">
-                    <strong>{draft.displayName || (locale === "en-CA" ? "Your public identity" : "Votre identite publique")}</strong>
+                    <strong>{draft.displayName || (locale === "en-CA" ? "Your public identity" : "Votre identité publique")}</strong>
                     <p>{descriptionPayload || (locale === "en-CA" ? "Add a sharper description before activation." : "Ajoutez une description plus nette avant l'activation.")}</p>
                   </article>
                   <article className="tabular-card tabular-card-soft">
@@ -539,7 +539,7 @@ export function ProviderActivationPage() {
                   }}
                   type="button"
                 >
-                  {locale === "en-CA" ? "Reset draft" : "Reinitialiser le brouillon"}
+                  {locale === "en-CA" ? "Reset draft" : "Réinitialiser le brouillon"}
                 </button>
                 {currentStep !== "review" ? (
                   <button className="primary-button" disabled={!isStepComplete(currentStep)} onClick={() => moveStep("next")} type="button">
@@ -555,9 +555,9 @@ export function ProviderActivationPage() {
           </section>
 
           <aside className="wizard-summary-panel">
-            <p className="eyebrow">{locale === "en-CA" ? "Business recap" : "Recapitulatif business"}</p>
+            <p className="eyebrow">{locale === "en-CA" ? "Business recap" : "Récapitulatif business"}</p>
             <strong>{draft.displayName || (locale === "en-CA" ? "Future provider profile" : "Futur profil prestataire")}</strong>
-            <p>{descriptionPayload || (locale === "en-CA" ? "Your positioning summary appears here as you build it." : "Votre resume de positionnement apparait ici au fur et a mesure.")}</p>
+            <p>{descriptionPayload || (locale === "en-CA" ? "Your positioning summary appears here as you build it." : "Votre résumé de positionnement apparaît ici au fur et à mesure.")}</p>
             <div className="summary-list">
               <div className="tabular-row"><strong>{locale === "en-CA" ? "Services" : "Services"}</strong><span>{selectedServices.length}</span></div>
               <div className="tabular-row"><strong>{locale === "en-CA" ? "Cities" : "Villes"}</strong><span>{selectedZones.length}</span></div>
@@ -566,8 +566,8 @@ export function ProviderActivationPage() {
             </div>
             <div className="chip-row">
               <span className="status-chip status-chip-success">{locale === "en-CA" ? "Simple activation" : "Activation simple"}</span>
-              <span className="status-chip">{locale === "en-CA" ? "Immediate demand" : "Demande immediate"}</span>
-              <span className="status-chip">{locale === "en-CA" ? "Upgrade-ready" : "Pret pour l'upgrade"}</span>
+              <span className="status-chip">{locale === "en-CA" ? "Immediate demand" : "Demande immédiate"}</span>
+              <span className="status-chip">{locale === "en-CA" ? "Upgrade-ready" : "Prêt pour l'upgrade"}</span>
             </div>
           </aside>
         </div>
@@ -578,13 +578,13 @@ export function ProviderActivationPage() {
           <div className="request-success-copy">
             <p className="eyebrow">{locale === "en-CA" ? "Provider activated" : "Prestataire active"}</p>
             <h3>{locale === "en-CA" ? "Your provider profile is now active." : "Votre profil prestataire est maintenant actif."}</h3>
-            <p>{locale === "en-CA" ? "You can now answer requests, refine your public profile and move to a plan with stronger visibility." : "Vous pouvez maintenant repondre aux demandes, affiner votre profil public et passer sur un plan avec plus de visibilite."}</p>
+            <p>{locale === "en-CA" ? "You can now answer requests, refine your public profile and move to a plan with stronger visibility." : "Vous pouvez maintenant répondre aux demandes, affiner votre profil public et passer sur un plan avec plus de visibilité."}</p>
             {activationRefreshWarning ? <p className="notice notice-info">{activationRefreshWarning}</p> : null}
           </div>
 
           <div className="request-success-metrics">
             <article className="guide-card">
-              <strong>{locale === "en-CA" ? "Requests near you" : "Demandes pres de vous"}</strong>
+              <strong>{locale === "en-CA" ? "Requests near you" : "Demandes près de vous"}</strong>
               <p>{locale === "en-CA" ? `${Math.max(5, matches.length)} visible opportunities` : `${Math.max(5, matches.length)} opportunites visibles`}</p>
             </article>
             <article className="guide-card">
@@ -592,8 +592,8 @@ export function ProviderActivationPage() {
               <p>{plans[1]?.name || plans[0]?.name || "Pro"}</p>
             </article>
             <article className="guide-card">
-              <strong>{locale === "en-CA" ? "Next move" : "Prochaine etape"}</strong>
-              <p>{locale === "en-CA" ? "Open your leads or go straight to subscription to increase visibility." : "Ouvrez vos leads ou passez directement a l'abonnement pour augmenter votre visibilite."}</p>
+              <strong>{locale === "en-CA" ? "Next move" : "Prochaine étape"}</strong>
+              <p>{locale === "en-CA" ? "Open your leads or go straight to subscription to increase visibility." : "Ouvrez vos leads ou passez directement à l'abonnement pour augmenter votre visibilité."}</p>
             </article>
           </div>
 
@@ -614,8 +614,8 @@ export function ProviderActivationPage() {
       <section className="panel panel-clean">
         <SectionIntro
           eyebrow={locale === "en-CA" ? "Plans" : "Abonnements"}
-          title={locale === "en-CA" ? "Move naturally from activation to monetization" : "Passer naturellement de l'activation a la monetisation"}
-          body={locale === "en-CA" ? "Keep pricing simple. The goal is to make Pro feel like the clear growth move without hiding the free entry point." : "Gardez la tarification simple. Le but est de faire sentir que Pro est l'etape de croissance claire sans cacher l'entree gratuite."}
+          title={locale === "en-CA" ? "Move naturally from activation to monetization" : "Passer naturellement de l'activation à la monétisation"}
+          body={locale === "en-CA" ? "Keep pricing simple. The goal is to make Pro feel like the clear growth move without hiding the free entry point." : "Gardez la tarification simple. Le but est de faire sentir que Pro est l'étape de croissance claire sans cacher l'entrée gratuite."}
         />
         <div className="plan-list">
           {plans.slice(0, 3).map((plan, index) => (
@@ -629,9 +629,9 @@ export function ProviderActivationPage() {
                 <small>/{intervalLabel(locale, plan.billing_interval)}</small>
               </div>
               <div className="feature-list-inline">
-                <span>{locale === "en-CA" ? "Replies" : "Reponses"} {plan.response_limit ?? (locale === "en-CA" ? "Unlimited" : "Illimitees")}</span>
-                <span>{locale === "en-CA" ? "Priority" : "Priorite"} {plan.priority_level}</span>
-                <span>{locale === "en-CA" ? "Visibility boost" : "Boost de visibilite"}</span>
+                <span>{locale === "en-CA" ? "Replies" : "Réponses"} {plan.response_limit ?? (locale === "en-CA" ? "Unlimited" : "Illimitées")}</span>
+                <span>{locale === "en-CA" ? "Priority" : "Priorité"} {plan.priority_level}</span>
+                <span>{locale === "en-CA" ? "Visibility boost" : "Boost de visibilité"}</span>
               </div>
               <button
                 className={index === 1 ? "primary-button" : "ghost-button"}
@@ -658,19 +658,19 @@ export function ProviderActivationPage() {
         <SectionIntro
           eyebrow={locale === "en-CA" ? "Immediate demand" : "Demandes immediates"}
           title={locale === "en-CA" ? "See live opportunities right after activation" : "Découvrez des opportunités dès l'activation"}
-          body={locale === "en-CA" ? "This is the gratification layer that helps the provider stay engaged and understand the value of the platform." : "C'est la couche de gratification qui aide le prestataire a rester engage et a comprendre la valeur de la plateforme."}
+          body={locale === "en-CA" ? "This is the gratification layer that helps the provider stay engaged and understand the value of the platform." : "C'est la couche de gratification qui aide le prestataire à rester engage et à comprendre la valeur de la plateforme."}
         />
         {visibleMatches.length === 0 ? (
           <EmptyState
-            title={locale === "en-CA" ? "Requests will appear here as matching starts." : "Les demandes apparaitront ici des que le matching commencera."}
-            body={locale === "en-CA" ? "Complete the activation and add a plan to increase your local visibility." : "Terminez l'activation et ajoutez un plan pour renforcer votre visibilite locale."}
+            title={locale === "en-CA" ? "Requests will appear here as matching starts." : "Les demandes apparaîtront ici des que le matching commencera."}
+            body={locale === "en-CA" ? "Complete the activation and add a plan to increase your local visibility." : "Terminez l'activation et ajoutez un plan pour renforcer votre visibilité locale."}
           />
         ) : (
           <div className="provider-request-grid">
             {visibleMatches.map((match) => (
               <article className="tabular-card tabular-card-soft" key={match.id}>
                 <strong>{match.request_title || match.title || (locale === "en-CA" ? "Local request" : "Demande locale")}</strong>
-                <p>{match.description || (locale === "en-CA" ? "A nearby client request is available for reply." : "Une demande client proche est disponible pour reponse.")}</p>
+                <p>{match.description || (locale === "en-CA" ? "A nearby client request is available for reply." : "Une demande client proche est disponible pour réponse.")}</p>
                 <div className="request-card-details">
                   <span>{match.urgency || (locale === "en-CA" ? "standard" : "standard")}</span>
                   <span>{match.desired_date || "-"}</span>

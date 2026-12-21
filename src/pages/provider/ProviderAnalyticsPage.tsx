@@ -68,7 +68,7 @@ export function ProviderAnalyticsPage() {
       label: fr ? "Taux de réponse" : "Response rate",
       value: data.response_rate !== null ? `${data.response_rate}%` : "—",
       icon: "💬",
-      note: fr ? "leads → offres" : "leads → quotes",
+      note: fr ? "demandes → offres" : "requests → quotes",
     },
     {
       label: fr ? "Taux de conversion" : "Conversion rate",

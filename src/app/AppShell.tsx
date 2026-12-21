@@ -5,7 +5,6 @@ import type { Locale } from "../types";
 import { Avatar } from "../components/Avatar";
 import { CookieConsent } from "../components/CookieConsent";
 import { InstallPrompt } from "../components/InstallPrompt";
-import { SkeletonBlock } from "../pages/shared/Shared";
 import { getConversations } from "../lib/api";
 import { cartCount, useCart } from "../lib/cart";
 import { useApp } from "./AppProvider";
@@ -13,16 +12,18 @@ import { AppIcon, type AppIconName } from "./AppIcon";
 
 type ShellLink = {
   label: string;
-  sublabel?: string;
   href: string;
   icon: AppIconName;
+  badge?: number;
   roles?: boolean;
 };
+
+type ShellGroup = { title: string; links: ShellLink[] };
 
 export function AppShell() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { locale, session, notice, error, loading, clearNotice, logout, providerProfile, notifications } = useApp();
+  const { locale, session, notice, error, loading, clearNotice, clearError, logout, providerProfile, notifications } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isProviderEnabled = Boolean(session?.user.is_provider_enabled);
   const isProviderRoute = location.pathname.startsWith(`/${locale}/pro`);
@@ -66,39 +67,86 @@ export function AppShell() {
 
   const L = (fr: string, en: string) => (locale === "en-CA" ? en : fr);
 
-  const clientLinks: ShellLink[] = [
-    { label: L("Tableau de bord", "Dashboard"), href: `/${locale}/app`, icon: "home" },
-    { label: L("Mes demandes", "My requests"), href: `/${locale}/app/demandes`, icon: "requests" },
-    { label: L("Mes commandes", "My orders"), sublabel: L("services à prix fixes", "fixed-price services"), href: `/${locale}/app/demandes?type=commandes`, icon: "cart" },
-    { label: L("Services à prix fixes", "Fixed-price services"), href: `/${locale}/prix-fixe`, icon: "tag" },
-    { label: "Missions", href: `/${locale}/app/missions`, icon: "briefcase" },
-    { label: t(locale, "messages"), href: `/${locale}/app/messages`, icon: "messages" },
-    { label: L("Avis", "Reviews"), href: `/${locale}/app/avis`, icon: "reputation" },
-    { label: L("Mon profil", "My profile"), href: `/${locale}/app/profil`, icon: "profile" },
-    { label: L("Mes rôles", "My roles"), href: `/${locale}/app/roles`, icon: "provider", roles: true },
-    { label: L("Paramètres", "Settings"), href: `/${locale}/app/parametres`, icon: "settings" },
+  // Les confirmations disparaissent seules ; les erreurs restent jusqu'à ce que l'utilisateur les ferme.
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(clearNotice, 6000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  // Navigation regroupée par intention : l'utilisateur voit d'abord son activité, puis son offre, puis son compte.
+  const clientGroups: ShellGroup[] = [
+    {
+      title: L("Mon activité", "My activity"),
+      links: [
+        { label: L("Tableau de bord", "Dashboard"), href: `/${locale}/app`, icon: "home" },
+        { label: L("Mes demandes", "My requests"), href: `/${locale}/app/demandes`, icon: "requests" },
+        { label: L("Mes commandes", "My orders"), href: `/${locale}/app/demandes?type=commandes`, icon: "cart" },
+        { label: L("Mes missions", "My jobs"), href: `/${locale}/app/missions`, icon: "briefcase" },
+        { label: t(locale, "messages"), href: `/${locale}/app/messages`, icon: "messages", badge: messagesUnread },
+        { label: "Notifications", href: `/${locale}/app/notifications`, icon: "notifications", badge: unreadCount },
+      ],
+    },
+    {
+      title: L("Trouver un service", "Find a service"),
+      links: [
+        { label: L("Services à prix fixes", "Fixed-price services"), href: `/${locale}/prix-fixe`, icon: "tag" },
+        { label: L("Toutes les catégories", "All categories"), href: `/${locale}/categories`, icon: "search" },
+      ],
+    },
+    {
+      title: L("Mon compte", "My account"),
+      links: [
+        { label: L("Mes avis", "My reviews"), href: `/${locale}/app/avis`, icon: "reputation" },
+        { label: L("Mon profil", "My profile"), href: `/${locale}/app/profil`, icon: "profile" },
+        { label: L("Mes rôles", "My roles"), href: `/${locale}/app/roles`, icon: "provider", roles: true },
+        { label: L("Paramètres", "Settings"), href: `/${locale}/app/parametres`, icon: "settings" },
+      ],
+    },
   ];
 
-  const providerLinks: ShellLink[] = [
-    { label: L("Tableau de bord", "Dashboard"), href: `/${locale}/pro`, icon: "home" },
-    { label: L("Demandes disponibles", "Available requests"), href: `/${locale}/pro/demandes`, icon: "spark" },
-    { label: L("Mes réponses", "My replies"), href: `/${locale}/pro/reponses`, icon: "requests" },
-    { label: L("Mes missions", "My missions"), sublabel: L("prestataire", "provider"), href: `/${locale}/pro/missions`, icon: "briefcase" },
-    { label: t(locale, "messages"), href: `/${locale}/pro/messages`, icon: "messages" },
-    { label: L("Mes services", "My services"), href: `/${locale}/pro/services`, icon: "tag" },
-    { label: L("Mes zones", "My zones"), href: `/${locale}/pro/zones`, icon: "location" },
-    { label: L("Disponibilités", "Availability"), href: `/${locale}/pro/disponibilites`, icon: "calendar" },
-    { label: L("Statistiques", "Analytics"), href: `/${locale}/pro/statistiques`, icon: "chart" },
-    { label: L("Abonnement", "Subscription"), href: `/${locale}/pro/abonnement`, icon: "wallet" },
-    { label: L("Avis", "Reviews"), href: `/${locale}/pro/reputation`, icon: "reputation" },
-    { label: L("Mon profil", "My profile"), href: `/${locale}/pro/profil`, icon: "profile" },
-    { label: L("Mes rôles", "My roles"), href: `/${locale}/pro/roles`, icon: "provider", roles: true },
-    { label: L("Paramètres", "Settings"), href: `/${locale}/pro/parametres`, icon: "settings" },
+  const providerGroups: ShellGroup[] = [
+    {
+      title: L("Mon activité", "My activity"),
+      links: [
+        { label: L("Tableau de bord", "Dashboard"), href: `/${locale}/pro`, icon: "home" },
+        { label: L("Demandes disponibles", "Available requests"), href: `/${locale}/pro/demandes`, icon: "spark" },
+        { label: L("Mes offres envoyées", "My sent offers"), href: `/${locale}/pro/reponses`, icon: "requests" },
+        { label: L("Mes missions", "My jobs"), href: `/${locale}/pro/missions`, icon: "briefcase" },
+        { label: t(locale, "messages"), href: `/${locale}/pro/messages`, icon: "messages", badge: messagesUnread },
+        { label: "Notifications", href: `/${locale}/pro/notifications`, icon: "notifications", badge: unreadCount },
+      ],
+    },
+    {
+      title: L("Mon offre", "My offer"),
+      links: [
+        { label: L("Mes services", "My services"), href: `/${locale}/pro/services`, icon: "tag" },
+        { label: L("Mes zones", "My areas"), href: `/${locale}/pro/zones`, icon: "location" },
+        { label: L("Disponibilités", "Availability"), href: `/${locale}/pro/disponibilites`, icon: "calendar" },
+        { label: L("Profil public", "Public profile"), href: `/${locale}/pro/profil`, icon: "profile" },
+      ],
+    },
+    {
+      title: L("Revenus et performance", "Earnings & performance"),
+      links: [
+        { label: L("Versements", "Payouts"), href: `/${locale}/pro/versements`, icon: "wallet" },
+        { label: L("Abonnement", "Subscription"), href: `/${locale}/pro/abonnement`, icon: "subscription" },
+        { label: L("Statistiques", "Analytics"), href: `/${locale}/pro/statistiques`, icon: "chart" },
+        { label: L("Avis reçus", "Reviews"), href: `/${locale}/pro/reputation`, icon: "reputation" },
+      ],
+    },
+    {
+      title: L("Mon compte", "My account"),
+      links: [
+        { label: L("Mes rôles", "My roles"), href: `/${locale}/pro/roles`, icon: "provider", roles: true },
+        { label: L("Paramètres", "Settings"), href: `/${locale}/pro/parametres`, icon: "settings" },
+      ],
+    },
   ];
 
   const publicLinks = [
     { label: L("Accueil", "Home"), href: `/${locale}` },
-    { label: L("Demandes", "Requests"), href: `/${locale}/app/demandes?nouvelle=1` },
+    { label: L("Publier une demande", "Post a request"), href: `/${locale}/app/demandes?nouvelle=1` },
     { label: t(locale, "becomeProvider"), href: `/${locale}/devenir-prestataire` },
     { label: L("Tarifs", "Pricing"), href: `/${locale}/tarifs` },
     { label: L("Aide", "Help"), href: `/${locale}/aide` },
@@ -120,27 +168,20 @@ export function AppShell() {
     return current === wanted;
   }
 
-  const mobileLinks = session
-    ? isProviderRoute
-      ? providerLinks.filter((item) =>
-          [
-            `/${locale}/pro`,
-            `/${locale}/pro/demandes`,
-            `/${locale}/pro/reponses`,
-            `/${locale}/pro/messages`,
-            `/${locale}/pro/profil`,
-          ].includes(item.href),
-        )
-      : clientLinks.filter((item) =>
-          [
-            `/${locale}/app`,
-            `/${locale}/app/demandes`,
-            `/${locale}/app/messages`,
-            `/${locale}/app/missions`,
-            `/${locale}/app/profil`,
-          ].includes(item.href),
-        )
-    : [];
+  // Barre du bas (téléphone) : 4 destinations clés + « Menu » qui ouvre la navigation complète.
+  const mobileLinks: ShellLink[] = isProviderRoute
+    ? [
+        { label: L("Accueil", "Home"), href: `/${locale}/pro`, icon: "home" },
+        { label: L("Demandes", "Requests"), href: `/${locale}/pro/demandes`, icon: "spark" },
+        { label: L("Missions", "Jobs"), href: `/${locale}/pro/missions`, icon: "briefcase" },
+        { label: "Messages", href: `/${locale}/pro/messages`, icon: "messages", badge: messagesUnread },
+      ]
+    : [
+        { label: L("Accueil", "Home"), href: `/${locale}/app`, icon: "home" },
+        { label: L("Demandes", "Requests"), href: `/${locale}/app/demandes`, icon: "requests" },
+        { label: L("Missions", "Jobs"), href: `/${locale}/app/missions`, icon: "briefcase" },
+        { label: "Messages", href: `/${locale}/app/messages`, icon: "messages", badge: messagesUnread },
+      ];
 
   const profileDisplayName = useMemo(() => {
     if (!session) return "";
@@ -148,7 +189,8 @@ export function AppShell() {
     return fullName || session.user.email;
   }, [session]);
 
-  const activeLinks = activeWorkspace === "provider" ? providerLinks : clientLinks;
+  const activeGroups = activeWorkspace === "provider" ? providerGroups : clientGroups;
+  const notificationsHref = activeWorkspace === "provider" ? `/${locale}/pro/notifications` : `/${locale}/app/notifications`;
   const currentProfileHref = activeWorkspace === "provider" ? `/${locale}/pro/profil` : `/${locale}/app/profil`;
   const currentProfileLabel = activeWorkspace === "provider"
     ? (providerProfile?.display_name || t(locale, "providerSpace"))
@@ -187,14 +229,24 @@ export function AppShell() {
 
   const notices = (
     <>
-      {notice ? <div className="notice notice-success" onClick={clearNotice} role="status">{notice}</div> : null}
-      {error ? <div className="notice notice-error">{error}</div> : null}
-      {loading ? (
-        <div className="notice" aria-live="polite">
-          <strong>{t(locale, "syncInProgress")}</strong>
-          <SkeletonBlock lines={2} />
-        </div>
-      ) : null}
+      {loading ? <div aria-hidden="true" className="sync-bar" /> : null}
+      <div aria-live="polite" className="notice-stack">
+        {notice ? (
+          <div className="notice notice-success" role="status">
+            <AppIcon className="notice-icon" name="check" />
+            <span>{notice}</span>
+            <button aria-label={L("Fermer", "Close")} className="notice-close" onClick={clearNotice} type="button"><AppIcon name="close" /></button>
+          </div>
+        ) : null}
+        {error ? (
+          <div className="notice notice-error" role="alert">
+            <AppIcon className="notice-icon" name="alert" />
+            <span>{error}</span>
+            <button aria-label={L("Fermer", "Close")} className="notice-close" onClick={clearError} type="button"><AppIcon name="close" /></button>
+          </div>
+        ) : null}
+      </div>
+      {loading ? <span className="sr-only" role="status">{t(locale, "syncInProgress")}</span> : null}
     </>
   );
 
@@ -210,6 +262,16 @@ export function AppShell() {
       {itemsInCart > 0 ? <span className="icon-badge">{itemsInCart}</span> : null}
     </button>
   );
+
+  function roleSwitch(extraClass: string) {
+    return (
+      <div className={`role-toggle ${extraClass}`} role="group" aria-label={L("Espace actif", "Active space")}>
+        <span className="role-toggle-label">{L("Espace :", "Space:")}</span>
+        <button aria-pressed={activeWorkspace === "client"} className={activeWorkspace === "client" ? "role-toggle-active" : ""} onClick={() => { setMobileMenuOpen(false); navigate(`/${locale}/app`); }} type="button">Client</button>
+        <button aria-pressed={activeWorkspace === "provider"} className={activeWorkspace === "provider" ? "role-toggle-active" : ""} onClick={() => { setMobileMenuOpen(false); navigate(isProviderEnabled ? `/${locale}/pro` : `/${locale}/pro/activation`); }} type="button">{L("Prestataire", "Provider")}</button>
+      </div>
+    );
+  }
 
   if (isPublic) {
     return (
@@ -284,32 +346,41 @@ export function AppShell() {
   return (
     <div className={`app-layout app-layout-${activeWorkspace}${mobileMenuOpen ? " app-layout-menu-open" : ""}`}>
       <aside className="sidebar" aria-label={locale === "en-CA" ? "Main navigation" : "Navigation principale"}>
-        <div className="sidebar-brand">{brandButton}</div>
+        <div className="sidebar-brand">
+          {brandButton}
+          <button aria-label={L("Fermer le menu", "Close menu")} className="icon-button sidebar-close" onClick={() => setMobileMenuOpen(false)} type="button"><AppIcon name="close" /></button>
+        </div>
+
+        {roleSwitch("sidebar-role-switch")}
 
         <nav className="sidebar-nav">
-          {activeLinks.map((item) => {
-            const isMessages = item.href.endsWith("/messages");
-            const badge = isMessages ? messagesUnread : 0;
-            return (
-              <NavLink
-                key={item.href}
-                className={isLinkActive(item.href) ? "sidebar-link sidebar-link-active" : "sidebar-link"}
-                end
-                onClick={() => setMobileMenuOpen(false)}
-                aria-label={badge > 0 ? `${item.label} (${badge})` : item.label}
-                title={item.label}
-                to={item.href}
-              >
-                <AppIcon className="button-icon" name={item.icon} />
-                <span className="sidebar-link-label">
-                  {item.label}
-                  {item.sublabel ? <small>({item.sublabel})</small> : null}
-                  {item.roles ? <span className="sidebar-role-pill">{isProviderEnabled ? L("Client + Prestataire", "Client + Provider") : "Client"}</span> : null}
-                </span>
-                {badge > 0 ? <span className="sidebar-badge">{badge}</span> : null}
-              </NavLink>
-            );
-          })}
+          {activeGroups.map((group) => (
+            <div className="sidebar-group" key={group.title}>
+              <p className="sidebar-group-title">{group.title}</p>
+              {group.links.map((item) => {
+                const badge = item.badge ?? 0;
+                return (
+                  <NavLink
+                    key={item.href}
+                    aria-current={isLinkActive(item.href) ? "page" : undefined}
+                    className={isLinkActive(item.href) ? "sidebar-link sidebar-link-active" : "sidebar-link"}
+                    end
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-label={badge > 0 ? `${item.label} (${badge})` : item.label}
+                    title={item.label}
+                    to={item.href}
+                  >
+                    <AppIcon className="button-icon" name={item.icon} />
+                    <span className="sidebar-link-label">
+                      {item.label}
+                      {item.roles ? <span className="sidebar-role-pill">{isProviderEnabled ? L("Client + Prestataire", "Client + Provider") : "Client"}</span> : null}
+                    </span>
+                    {badge > 0 ? <span className="sidebar-badge">{badge > 99 ? "99+" : badge}</span> : null}
+                  </NavLink>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="sidebar-user">
@@ -339,11 +410,7 @@ export function AppShell() {
             <AppIcon className="button-icon" name="menu" />
           </button>
           <div className="app-topbar-brand">{brandButton}</div>
-          <div className="role-toggle" role="group" aria-label={L("Rôle actif", "Active role")}>
-            <span className="role-toggle-label">{L("Je suis :", "I am:")}</span>
-            <button aria-pressed={activeWorkspace === "client"} className={activeWorkspace === "client" ? "role-toggle-active" : ""} onClick={() => navigate(`/${locale}/app`)} type="button">Client</button>
-            <button aria-pressed={activeWorkspace === "provider"} className={activeWorkspace === "provider" ? "role-toggle-active" : ""} onClick={() => navigate(isProviderEnabled ? `/${locale}/pro` : `/${locale}/pro/activation`)} type="button">{L("Prestataire", "Provider")}</button>
-          </div>
+          {roleSwitch("role-toggle-topbar")}
           <div className="app-topbar-actions">
             {cartButton}
             <button className="icon-button icon-button-search" onClick={() => navigate(`/${locale}/recherche`)} aria-label={locale === "en-CA" ? "Search" : "Recherche"} type="button">
@@ -360,7 +427,7 @@ export function AppShell() {
             </button>
             <button
               className="icon-button icon-button-badge"
-              onClick={() => navigate(`/${locale}/app/notifications`)}
+              onClick={() => navigate(notificationsHref)}
               aria-label={unreadCount > 0 ? `Notifications (${unreadCount})` : "Notifications"}
               type="button"
             >
@@ -371,7 +438,7 @@ export function AppShell() {
             {isProviderRoute ? (
               <button className="primary-button" onClick={() => navigate(`/${locale}/pro/demandes`)} type="button">
                 <AppIcon className="button-icon" name="spark" />
-                {locale === "en-CA" ? "Available requests" : "Opportunités"}
+                {L("Demandes disponibles", "Available requests")}
               </button>
             ) : (
               <button className="primary-button" onClick={() => navigate(`/${locale}/app/demandes`)} type="button">
@@ -393,27 +460,37 @@ export function AppShell() {
       <CookieConsent locale={locale} />
       <InstallPrompt locale={locale} />
 
-      {session ? (
-        <nav aria-label={L("Navigation mobile", "Mobile navigation")} className="mobile-bottom-nav">
-          {mobileLinks.map((item) => {
-            const isMessages = item.href.endsWith("/messages");
-            const badge = isMessages ? messagesUnread : 0;
-            return (
-              <NavLink
-                key={item.href}
-                className={({ isActive }) => (isActive ? "mobile-bottom-link mobile-bottom-link-active" : "mobile-bottom-link")}
-                to={item.href}
-              >
-                <span className="mobile-link-wrap">
-                  <AppIcon name={item.icon} />
-                  {badge > 0 ? <span className="mobile-link-badge">{badge}</span> : null}
-                </span>
-                <span>{item.label}</span>
-              </NavLink>
-            );
-          })}
-        </nav>
-      ) : null}
+      <nav aria-label={L("Navigation mobile", "Mobile navigation")} className="mobile-bottom-nav">
+        {mobileLinks.map((item) => {
+          const badge = item.badge ?? 0;
+          return (
+            <NavLink
+              key={item.href}
+              className={({ isActive }) => (isActive ? "mobile-bottom-link mobile-bottom-link-active" : "mobile-bottom-link")}
+              end={item.href === `/${locale}/app` || item.href === `/${locale}/pro`}
+              to={item.href}
+            >
+              <span className="mobile-link-wrap">
+                <AppIcon name={item.icon} />
+                {badge > 0 ? <span className="mobile-link-badge">{badge > 99 ? "99+" : badge}</span> : null}
+              </span>
+              <span>{item.label}</span>
+            </NavLink>
+          );
+        })}
+        <button
+          aria-expanded={mobileMenuOpen}
+          className={mobileMenuOpen ? "mobile-bottom-link mobile-bottom-link-active" : "mobile-bottom-link"}
+          onClick={() => setMobileMenuOpen(true)}
+          type="button"
+        >
+          <span className="mobile-link-wrap">
+            <AppIcon name="menu" />
+            {unreadCount > 0 ? <span className="mobile-link-badge">{unreadCount > 99 ? "99+" : unreadCount}</span> : null}
+          </span>
+          <span>Menu</span>
+        </button>
+      </nav>
     </div>
   );
 }

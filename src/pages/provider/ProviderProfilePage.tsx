@@ -161,7 +161,7 @@ export function ProviderProfilePage() {
                 {locale === "en-CA" ? "Reputation" : "Réputation"}
               </button>
               <button className="primary-button" onClick={() => navigate(`/${locale}/pro/demandes`)} type="button">
-                {locale === "en-CA" ? "Open leads" : "Voir les leads"}
+                {locale === "en-CA" ? "See requests" : "Voir les demandes"}
               </button>
             </div>
           }
@@ -170,7 +170,7 @@ export function ProviderProfilePage() {
           <StatCard label={locale === "en-CA" ? "Profile status" : "Statut profil"} value={statusLabel(locale, providerProfile.provider_status)} tone="trust" />
           <StatCard label={locale === "en-CA" ? "Verification" : "Vérification"} value={statusLabel(locale, providerProfile.verification_status)} tone="info" />
           <StatCard label={locale === "en-CA" ? "Average rating" : "Note moyenne"} value={String(providerProfile.rating_avg)} tone="support" />
-          <StatCard label={locale === "en-CA" ? "Open leads" : "Leads ouverts"} value={String(matches.length)} tone="action" />
+          <StatCard label={locale === "en-CA" ? "See requests" : "Leads ouverts"} value={String(matches.length)} tone="action" />
         </div>
       </section>
 

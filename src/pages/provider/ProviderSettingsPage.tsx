@@ -2,12 +2,26 @@ import { uiLocale } from "../../lib/locale";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
-import { getPayoutStatus, startPayoutOnboarding } from "../../lib/api";
+import { getPayoutStatus, openPayoutDashboard, startPayoutOnboarding } from "../../lib/api";
 import type { PayoutStatus } from "../../types";
 import { EmptyState, notificationTitle, SectionIntro, StatCard } from "../shared/Shared";
 
 function bool(value: boolean | number | null | undefined) {
   return value === true || value === 1;
+}
+
+function formatMoney(cents: number) {
+  return new Intl.NumberFormat(uiLocale(), { style: "currency", currency: "CAD" }).format(cents / 100);
+}
+
+type PayoutStage = "none" | "incomplete" | "action_required" | "verifying" | "active";
+
+function payoutStage(payouts: PayoutStatus | null): PayoutStage {
+  if (!payouts?.connected) return "none";
+  if (payouts.payouts_enabled) return (payouts.requirements_due?.length ?? 0) > 0 ? "action_required" : "active";
+  if (!payouts.details_submitted) return "incomplete";
+  if ((payouts.requirements_due?.length ?? 0) > 0) return "action_required";
+  return "verifying";
 }
 
 function formatDate(value?: string | null) {
@@ -42,6 +56,46 @@ export function ProviderSettingsPage() {
     }
   }
 
+  async function handlePayoutDashboard() {
+    if (!session) return;
+    setPayoutBusy(true);
+    setPayoutError("");
+    try {
+      const { url } = await openPayoutDashboard(session, locale);
+      window.open(url, "_blank", "noopener");
+    } catch (err: any) {
+      setPayoutError(err?.message ?? (locale === "en-CA" ? "Could not open your Stripe dashboard." : "Impossible d'ouvrir votre tableau de bord Stripe."));
+    } finally {
+      setPayoutBusy(false);
+    }
+  }
+
+  const en = locale === "en-CA";
+  const stage = payoutStage(payouts);
+  const stageLabel: Record<PayoutStage, string> = {
+    none: en ? "Payouts not set up" : "Versements non configures",
+    incomplete: en ? "Setup not finished" : "Configuration a terminer",
+    action_required: en ? "Information required" : "Informations requises",
+    verifying: en ? "Verification in progress" : "Verification en cours",
+    active: en ? "Payouts active" : "Versements actifs",
+  };
+  const stageHelp: Record<PayoutStage, string> = {
+    none: en
+      ? "Your payout account is a personal account in your own name (self-employed individual): no business number is needed. Stripe will ask for your identity, date of birth, address and the bank account where you want to be paid."
+      : "Votre compte de versement est un compte personnel a votre nom (travailleur autonome) : aucun numero d'entreprise n'est demande. Stripe vous demandera votre identite, votre date de naissance, votre adresse et le compte bancaire ou recevoir vos gains.",
+    incomplete: en ? "You started setting up payouts with Stripe. Finish it to receive your earnings." : "Vous avez commence la configuration avec Stripe. Terminez-la pour recevoir vos gains.",
+    action_required: en ? "Stripe needs a few more details before it can send your payouts." : "Stripe a besoin de quelques informations de plus pour vous verser vos gains.",
+    verifying: en ? "Stripe is checking your information. This usually takes a few minutes, sometimes up to a few days." : "Stripe verifie vos informations. Cela prend en general quelques minutes, parfois quelques jours.",
+    active: en ? "Your earnings are sent to your bank account after each completed job. Change your bank account or see your payouts in your Stripe dashboard." : "Vos gains sont verses sur votre compte bancaire apres chaque mission terminee. Changez de compte bancaire ou consultez vos versements dans votre tableau de bord Stripe.",
+  };
+  const onboardingLabel: Record<PayoutStage, string> = {
+    none: en ? "Set up payouts" : "Activer les versements",
+    incomplete: en ? "Finish setup" : "Terminer la configuration",
+    action_required: en ? "Provide the information" : "Fournir les informations",
+    verifying: en ? "Review my information" : "Revoir mes informations",
+    active: "",
+  };
+
   return (
     <section className="stack stack-xl">
       <section className="panel panel-clean">
@@ -70,21 +124,41 @@ export function ProviderSettingsPage() {
 
       <section className="panel panel-clean">
         <SectionIntro
-          eyebrow={locale === "en-CA" ? "Payouts" : "Versements"}
-          title={locale === "en-CA" ? "Get paid for fixed-price jobs" : "Etre paye pour les services a prix fixe"}
-          body={locale === "en-CA" ? "Clients pay Jobizy at booking. Your share is sent to your bank account after the job is completed." : "Le client paie Jobizy a la reservation. Votre part est versee sur votre compte bancaire une fois la mission terminee."}
+          eyebrow={en ? "Payouts" : "Versements"}
+          title={en ? "Get paid for fixed-price jobs" : "Etre paye pour les services a prix fixe"}
+          body={en ? "Clients pay Jobizy at booking. Your share is sent to your bank account after the job is completed." : "Le client paie Jobizy a la reservation. Votre part est versee sur votre compte bancaire une fois la mission terminee."}
           aside={
-            <button className="primary-button" disabled={payoutBusy} onClick={() => void handlePayoutOnboarding()} type="button">
-              {payoutBusy ? "..." : payouts?.payouts_enabled ? (locale === "en-CA" ? "Update bank details" : "Modifier mes infos bancaires") : (locale === "en-CA" ? "Set up payouts" : "Activer les versements")}
-            </button>
+            <div className="button-group">
+              {stage !== "active" ? (
+                <button className="primary-button" disabled={payoutBusy} onClick={() => void handlePayoutOnboarding()} type="button">
+                  {payoutBusy ? "..." : onboardingLabel[stage]}
+                </button>
+              ) : null}
+              {payouts?.details_submitted ? (
+                <button className={stage === "active" ? "primary-button" : "ghost-button"} disabled={payoutBusy} onClick={() => void handlePayoutDashboard()} type="button">
+                  {en ? "Open my Stripe dashboard" : "Ouvrir mon tableau de bord Stripe"}
+                </button>
+              ) : null}
+            </div>
           }
         />
         <div className="request-card-details">
-          <span className={payouts?.payouts_enabled ? "status-chip status-chip-brand" : "status-chip"}>
-            {payouts?.payouts_enabled ? (locale === "en-CA" ? "Payouts active" : "Versements actifs") : (locale === "en-CA" ? "Payouts not set up" : "Versements non configures")}
-          </span>
-          {payoutReturn === "done" && !payouts?.payouts_enabled ? <span>{locale === "en-CA" ? "Verification in progress at Stripe." : "Verification en cours chez Stripe."}</span> : null}
+          <span className={stage === "active" ? "status-chip status-chip-brand" : "status-chip"}>{stageLabel[stage]}</span>
+          <span>{en ? "Personal account (individual)" : "Compte personnel (particulier)"}</span>
+          {payouts?.current_deadline && stage === "action_required" ? (
+            <span>{en ? "Before " : "Avant le "}{formatDate(payouts.current_deadline)}</span>
+          ) : null}
         </div>
+        <p>{stageHelp[stage]}</p>
+        {payoutReturn === "refresh" && stage !== "active" ? (
+          <p>{en ? "The Stripe link expired. Click the button again to continue." : "Le lien Stripe a expire. Cliquez a nouveau sur le bouton pour continuer."}</p>
+        ) : null}
+        {payouts ? (
+          <div className="hero-panel">
+            <StatCard label={en ? "Awaiting payout" : "En attente de versement"} tone="action" value={formatMoney(payouts.pending_payout_cents)} />
+            <StatCard label={en ? "Paid out" : "Deja verse"} tone="trust" value={formatMoney(payouts.transferred_payout_cents)} />
+          </div>
+        ) : null}
         {payoutError ? <p className="form-error">{payoutError}</p> : null}
       </section>
 

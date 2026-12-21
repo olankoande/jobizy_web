@@ -158,8 +158,14 @@ export type OrderDetail = {
 
 export type PayoutStatus = {
   connected: boolean;
+  business_type?: string | null;
   details_submitted: boolean;
+  charges_enabled?: boolean;
   payouts_enabled: boolean;
+  requirements_due?: string[];
+  requirements_pending?: string[];
+  disabled_reason?: string | null;
+  current_deadline?: string | null;
   pending_payout_cents: number;
   transferred_payout_cents: number;
 };

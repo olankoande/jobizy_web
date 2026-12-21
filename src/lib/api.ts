@@ -782,3 +782,11 @@ export async function startPayoutOnboarding(session: Session, locale: Locale) {
     session.apiBaseUrl,
   ).then((response) => response.data);
 }
+
+export async function openPayoutDashboard(session: Session, locale: Locale) {
+  return apiRequest<{ url: string }>(
+    "/provider-profiles/me/payouts/dashboard",
+    { ...withSession(session, locale), method: "POST", body: {} },
+    session.apiBaseUrl,
+  ).then((response) => response.data);
+}

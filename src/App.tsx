@@ -10,6 +10,7 @@ const AuthPage = lazy(async () => ({ default: (await import("./pages/auth/AuthPa
 const ClientDashboardPage = lazy(async () => ({ default: (await import("./pages/client/ClientDashboardPage")).ClientDashboardPage }));
 const ClientMissionsPage = lazy(async () => ({ default: (await import("./pages/client/ClientMissionsPage")).ClientMissionsPage }));
 const ClientNotificationsPage = lazy(async () => ({ default: (await import("./pages/client/ClientNotificationsPage")).ClientNotificationsPage }));
+const ClientOffersPage = lazy(async () => ({ default: (await import("./pages/client/ClientOffersPage")).ClientOffersPage }));
 const ClientProfilePage = lazy(async () => ({ default: (await import("./pages/client/ClientProfilePage")).ClientProfilePage }));
 const ClientRequestsPage = lazy(async () => ({ default: (await import("./pages/client/ClientRequestsPage")).ClientRequestsPage }));
 const ClientReviewsPage = lazy(async () => ({ default: (await import("./pages/client/ClientReviewsPage")).ClientReviewsPage }));
@@ -181,6 +182,7 @@ export default function App() {
             <Route element={<RequireAuth />}>
               <Route path="app" element={<ClientDashboardPage />} />
               <Route path="app/demandes" element={<ClientRequestsPage />} />
+              <Route path="app/demandes/:requestId/offres" element={<ClientOffersPage />} />
               <Route path="app/messages" element={<MessagesPage />} />
               <Route path="app/missions" element={<ClientMissionsPage />} />
               <Route path="app/facturation" element={<Navigate replace to="../missions" />} />

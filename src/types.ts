@@ -320,6 +320,13 @@ export type Quote = {
   rating_avg?: number | null;
   rating_count?: number | null;
   conversation_id?: string | null;
+  delay_days?: number | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  request_title?: string | null;
+  request_status?: string | null;
+  unread_count?: number | null;
+  last_message_at?: string | null;
 };
 
 export type PortfolioItem = {
@@ -427,6 +434,12 @@ export type Conversation = {
   provider_profile_id: string;
   status: string;
   request_title?: string | null;
+  request_status?: string | null;
+  provider_display_name?: string | null;
+  provider_business_name?: string | null;
+  quote_id?: string | null;
+  quote_status?: string | null;
+  quote_estimated_price_cents?: number | null;
   last_message?: string | null;
   last_message_at?: string | null;
   unread_count?: number | null;

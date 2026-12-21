@@ -520,8 +520,11 @@ export async function getNotifications(session: Session, locale: Locale) {
   );
 }
 
-export async function getConversations(session: Session, locale: Locale) {
-  return apiRequest<Conversation[]>("/conversations", withSession(session, locale), session.apiBaseUrl).then(
+export async function getConversations(session: Session, locale: Locale, requestId?: string) {
+  return apiRequest<Conversation[]>("/conversations", {
+    ...withSession(session, locale),
+    ...(requestId ? { query: { request_id: requestId } } : {}),
+  }, session.apiBaseUrl).then(
     (response) => response.data,
   );
 }

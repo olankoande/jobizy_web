@@ -1,6 +1,6 @@
 import { uiLocale } from "../../lib/locale";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { getConversationMessages, getConversations, markMessageRead, sendConversationMessage } from "../../lib/api";
 import { useApp } from "../../app/AppProvider";
 import { Avatar } from "../../components/Avatar";
@@ -98,6 +98,12 @@ export function MessagesPage() {
               <Avatar name={conversation.request_title || "Jobizy"} size={44} radius="14px" />
               <div className="conversation-copy">
                 <strong>{conversation.request_title || conversation.id}</strong>
+                {session && conversation.client_user_id === session.user.id && (conversation.provider_business_name || conversation.provider_display_name) ? (
+                  <span>
+                    {conversation.provider_business_name || conversation.provider_display_name}
+                    {conversation.quote_status ? ` · ${statusLabel(locale, conversation.quote_status)}` : ""}
+                  </span>
+                ) : null}
                 <p>{conversation.last_message || (locale === "en-CA" ? "Open conversation" : "Conversation ouverte")}</p>
                 <span>{formatDate(conversation.last_message_at)}</span>
               </div>
@@ -113,7 +119,14 @@ export function MessagesPage() {
             <strong>{selectedConversation?.request_title || (locale === "en-CA" ? "Select a conversation" : "Sélectionnez une conversation")}</strong>
             <p>{selectedConversation ? (locale === "en-CA" ? "Centralized messages tied to the request or mission." : "Messages liés à la demande ou à la mission.") : ""}</p>
           </div>
-          {selectedConversation ? <span className="status-chip status-chip-success">{statusLabel(locale, selectedConversation.status)}</span> : null}
+          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
+            {selectedConversation && session && selectedConversation.client_user_id === session.user.id && selectedConversation.quote_id && selectedConversation.request_id ? (
+              <Link className="ghost-button compact-button" to={`/${locale}/app/demandes/${selectedConversation.request_id}/offres?offre=${selectedConversation.quote_id}`}>
+                {locale === "en-CA" ? "View offer" : "Voir l'offre"}
+              </Link>
+            ) : null}
+            {selectedConversation ? <span className="status-chip status-chip-success">{statusLabel(locale, selectedConversation.status)}</span> : null}
+          </div>
         </div>
 
         <div className="message-stream" ref={streamRef}>

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
 import { addProviderZone, createPortfolioItem, deletePortfolioItem, getPortfolio, getProviderZones, removeProviderZone } from "../../lib/api";
 import { Avatar, AvatarPicker, PROVIDER_AVATAR_PRESETS } from "../../components/Avatar";
+import { PayoutReminder } from "../../components/PayoutCallout";
 import type { PortfolioItem } from "../../types";
 import { ActionAssistant, EmptyState, SectionIntro, StatCard, statusLabel } from "../shared/Shared";
 
@@ -173,6 +174,9 @@ export function ProviderProfilePage() {
           <StatCard label={locale === "en-CA" ? "See requests" : "Leads ouverts"} value={String(matches.length)} tone="action" />
         </div>
       </section>
+
+      {/* ── Versements (Stripe Connect) ── */}
+      <PayoutReminder />
 
       {/* ── Profile assistant + public preview ── */}
       <section className="two-up">

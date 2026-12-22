@@ -1,6 +1,6 @@
 import { uiLocale } from "../../lib/locale";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
 import { CategoryIcon } from "../../app/CategoryIcon";
 import { declareAvailableForOrder, getMatchingRequests } from "../../lib/api";
@@ -32,6 +32,7 @@ export function ProviderRequestsPage() {
   const [urgencyFilter, setUrgencyFilter] = useState("all");
   const [responseFilter, setResponseFilter] = useState("open");
   const [error, setError] = useState("");
+  const [payoutsRequired, setPayoutsRequired] = useState(false);
 
   const [quotingId, setQuotingId] = useState<string | null>(null);
   const [quoteForm, setQuoteForm] = useState<QuoteForm>(emptyForm());
@@ -43,10 +44,12 @@ export function ProviderRequestsPage() {
     if (!session) return;
     setAvailableBusyId(requestId);
     setError("");
+    setPayoutsRequired(false);
     try {
       await declareAvailableForOrder(session, locale, requestId);
       await load();
     } catch (err: any) {
+      setPayoutsRequired(err?.code === "PAYOUTS_REQUIRED");
       setError(err?.message ?? (locale === "en-CA" ? "Could not confirm availability." : "Impossible de confirmer votre disponibilité."));
     } finally {
       setAvailableBusyId(null);
@@ -168,7 +171,14 @@ export function ProviderRequestsPage() {
         <StatCard icon="spark" label={locale === "en-CA" ? "Total matching" : "Total correspondant"} tone="trust" value={String(requests.length)} />
       </div>
 
-      {error && <p className="notice notice-error">{error}</p>}
+      {error && (
+        <p className="notice notice-error" role="alert">
+          {error}
+          {payoutsRequired ? (
+            <> <Link to={`/${locale}/pro/versements`}>{locale === "en-CA" ? "Set up payouts" : "Activer les versements"}</Link></>
+          ) : null}
+        </p>
+      )}
 
       {providerProfile.provider_status !== "active" && (
         <div className="assistant-card assistant-card-action">

@@ -285,6 +285,7 @@ const NOTIFICATION_TITLES: Record<string, [fr: string, en: string]> = {
   fixed_order_matched: ["Nouvelle commande à prix fixe", "New fixed-price order"],
   fixed_order_expired: ["Commande expirée", "Order expired"],
   order_refunded: ["Remboursement effectué", "Refund issued"],
+  payout_adjusted: ["Versement ajusté", "Payout adjusted"],
   payout_sent: ["Versement envoyé", "Payout sent"],
   payouts_enabled: ["Versements activés", "Payouts enabled"],
   payouts_restricted: ["Versements suspendus", "Payouts paused"],

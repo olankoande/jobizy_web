@@ -2,6 +2,7 @@ import { uiLocale } from "../../lib/locale";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
+import { PayoutReminder } from "../../components/PayoutCallout";
 import { ProviderOnboarding } from "../../components/ProviderOnboarding";
 import { getAvailabilities, getProviderServices, getProviderZones } from "../../lib/api";
 import { AppIcon } from "../../app/AppIcon";
@@ -87,6 +88,8 @@ export function ProviderDashboardPage() {
           hasSentOffer={answeredCount > 0}
         />
       ) : null}
+
+      <PayoutReminder onlyIfInactive />
 
       <div className="kpi-row">
         <button className="kpi-link" onClick={() => navigate(`/${locale}/pro/demandes`)} type="button">

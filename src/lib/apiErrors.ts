@@ -96,6 +96,11 @@ const API_ERROR_MESSAGES: Record<string, [fr: string, en: string]> = {
   AVAILABILITY_INVALID_TIME_RANGE: ["L'heure de début doit précéder l'heure de fin.", "Start time must be before end time."],
   AVAILABILITY_NOT_FOUND: ["Disponibilité introuvable.", "Availability not found."],
   PAYOUT_NOT_PENDING: ["Aucun versement en attente pour cette mission.", "No pending payout for this job."],
+  PAYOUTS_REQUIRED: ["Activez vos versements avant d'accepter une commande.", "Set up your payouts before accepting an order."],
+  STRIPE_CONNECT_PLATFORM_SETUP: [
+    "Les versements ne sont pas encore ouverts : l'équipe Jobizy doit terminer leur configuration. Vous n'avez rien à faire, réessayez plus tard.",
+    "Payouts are not open yet: the Jobizy team still has to finish setting them up. Nothing to do on your side, please try again later.",
+  ],
   STRIPE_CONNECT_FAILED: ["La configuration des versements a échoué. Réessayez.", "Payout setup failed. Please try again."],
 
   PLAN_ID_REQUIRED: ["Choisissez un plan.", "Choose a plan."],

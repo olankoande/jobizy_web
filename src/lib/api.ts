@@ -36,6 +36,7 @@ import type {
   OrderDetail,
   OrderPreview,
   PayoutStatus,
+  ReceiptSummary,
 } from "../types";
 
 export class ApiResponseError extends Error {
@@ -769,6 +770,10 @@ export async function declareAvailableForOrder(session: Session, locale: Locale,
     { ...withSession(session, locale), method: "POST", body: {} },
     session.apiBaseUrl,
   ).then((response) => response.data);
+}
+
+export async function getReceipts(session: Session, locale: Locale) {
+  return apiRequest<ReceiptSummary[]>("/receipts", withSession(session, locale), session.apiBaseUrl).then((response) => response.data);
 }
 
 export async function getPayoutStatus(session: Session, locale: Locale) {

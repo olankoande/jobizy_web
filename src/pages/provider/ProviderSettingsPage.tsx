@@ -23,7 +23,7 @@ export function ProviderSettingsPage() {
   const preferenceRows: { key: "email_messages_enabled" | "email_quotes_enabled" | "email_billing_enabled" | "push_enabled"; title: string; body: string }[] = [
     { key: "email_quotes_enabled", title: L("Nouvelles demandes et offres", "New requests and offers"), body: L("Soyez parmi les premiers à répondre aux demandes près de chez vous.", "Be among the first to reply to requests near you.") },
     { key: "email_messages_enabled", title: L("Nouveaux messages", "New messages"), body: L("Un courriel quand un client vous écrit.", "An email when a client writes to you.") },
-    { key: "email_billing_enabled", title: L("Abonnement et versements", "Subscription and payouts"), body: L("Reçus, factures et versements par courriel.", "Receipts, invoices and payouts by email.") },
+    { key: "email_billing_enabled", title: L("Abonnement et versements", "Subscription and payouts"), body: L("Suivi de vos forfaits et versements par courriel. Les reçus de paiement sont toujours envoyés.", "Plan and payout updates by email. Payment receipts are always sent.") },
     { key: "push_enabled", title: L("Notifications sur cet appareil", "Notifications on this device"), body: L("Alertes instantanées sur votre téléphone ou ordinateur.", "Instant alerts on your phone or computer.") },
   ];
 

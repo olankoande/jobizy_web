@@ -589,6 +589,11 @@ export function ClientRequestsPage() {
               ? "Payment received. Available providers will respond and you will choose one."
               : "Paiement reçu. Les prestataires disponibles vont se manifester et vous choisirez celui qui vous convient."}
           </p>
+          <div className="cta-row">
+            <button className="ghost-button" onClick={() => navigate(`/${locale}/app/recus`)} type="button">
+              <AppIcon className="button-icon" name="receipt" />{locale === "en-CA" ? "View my receipt" : "Voir mon reçu"}
+            </button>
+          </div>
         </section>
       )}
       {orderNotice === "cancelled" && (

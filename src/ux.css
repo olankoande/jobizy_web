@@ -283,3 +283,24 @@ input.switch:checked::after { transform: translateX(18px); }
   .not-found .cta-row { display: grid; width: 100%; max-width: 340px; }
   .not-found .cta-row a { width: 100%; }
 }
+
+/* ── Mes reçus ── */
+.receipt-list { list-style: none; margin: 0; padding: 0; }
+.receipt-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 170px; gap: 16px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--border); }
+.receipt-row:last-child { border-bottom: 0; }
+.receipt-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
+.receipt-icon .app-icon { width: 20px; height: 20px; }
+.receipt-main { display: grid; gap: 3px; min-width: 0; }
+.receipt-main strong { color: var(--text); overflow-wrap: anywhere; }
+.receipt-main span { color: var(--muted); font-size: 14px; }
+.receipt-amount { display: grid; justify-items: end; gap: 6px; }
+.receipt-amount strong { font-size: 17px; white-space: nowrap; }
+.receipt-amount small { color: var(--muted); }
+.receipt-actions { display: grid; justify-items: center; gap: 8px; }
+.receipt-actions .secondary-button { width: 100%; text-decoration: none; white-space: nowrap; }
+.receipt-stripe { color: var(--accent); font-size: 14px; }
+
+@media (max-width: 720px) {
+  .receipt-row { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+  .receipt-actions { grid-column: 1 / -1; }
+}

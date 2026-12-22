@@ -19,7 +19,8 @@ function notificationTarget(type: string, workspace: Workspace): { href: string;
   if (/quote|^reminder_|^request_/.test(type)) return { href: "app/demandes", icon: "requests" };
   if (/^subscription_/.test(type)) return { href: "pro/abonnement", icon: "subscription" };
   if (/payout/.test(type)) return { href: "pro/versements", icon: "wallet" };
-  if (/^(fixed_order|order_|invoice)/.test(type)) return { href: "app/demandes?type=commandes", icon: "cart" };
+  if (/^invoice/.test(type)) return { href: `${workspace}/recus`, icon: "receipt" };
+  if (/^(fixed_order|order_)/.test(type)) return { href: "app/demandes?type=commandes", icon: "cart" };
   if (/^(mission|dispute)/.test(type)) return { href: `${workspace}/missions`, icon: "briefcase" };
   return { href: workspace, icon: "notifications" };
 }
@@ -65,7 +66,7 @@ export function ClientNotificationsPage() {
   const preferenceRows: { key: "email_messages_enabled" | "email_quotes_enabled" | "email_billing_enabled" | "push_enabled"; title: string; body: string }[] = [
     { key: "email_messages_enabled", title: L("Nouveaux messages", "New messages"), body: L("Un courriel quand quelqu'un vous écrit.", "An email when someone writes to you.") },
     { key: "email_quotes_enabled", title: L("Offres et demandes", "Offers and requests"), body: L("Un courriel pour chaque nouvelle offre ou demande.", "An email for each new offer or request.") },
-    { key: "email_billing_enabled", title: L("Paiements et factures", "Payments and invoices"), body: L("Reçus, factures et versements par courriel.", "Receipts, invoices and payouts by email.") },
+    { key: "email_billing_enabled", title: L("Paiements et factures", "Payments and invoices"), body: L("Suivi de vos forfaits et versements par courriel. Les reçus de paiement sont toujours envoyés.", "Plan and payout updates by email. Payment receipts are always sent.") },
     { key: "push_enabled", title: L("Notifications sur cet appareil", "Notifications on this device"), body: L("Alertes instantanées sur votre téléphone ou ordinateur.", "Instant alerts on your phone or computer.") },
   ];
 

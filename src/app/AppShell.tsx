@@ -97,6 +97,7 @@ export function AppShell() {
     {
       title: L("Mon compte", "My account"),
       links: [
+        { label: L("Mes reçus", "My receipts"), href: `/${locale}/app/recus`, icon: "receipt" },
         { label: L("Mes avis", "My reviews"), href: `/${locale}/app/avis`, icon: "reputation" },
         { label: L("Mon profil", "My profile"), href: `/${locale}/app/profil`, icon: "profile" },
         { label: L("Mes rôles", "My roles"), href: `/${locale}/app/roles`, icon: "provider", roles: true },
@@ -131,6 +132,7 @@ export function AppShell() {
       links: [
         { label: L("Versements", "Payouts"), href: `/${locale}/pro/versements`, icon: "wallet" },
         { label: L("Abonnement", "Subscription"), href: `/${locale}/pro/abonnement`, icon: "subscription" },
+        { label: L("Mes reçus", "My receipts"), href: `/${locale}/pro/recus`, icon: "receipt" },
         { label: L("Statistiques", "Analytics"), href: `/${locale}/pro/statistiques`, icon: "chart" },
         { label: L("Avis reçus", "Reviews"), href: `/${locale}/pro/reputation`, icon: "reputation" },
       ],

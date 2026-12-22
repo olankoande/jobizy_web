@@ -28,6 +28,7 @@ const CartPage = lazy(async () => ({ default: (await import("./pages/public/Cart
 const FixedCatalogPage = lazy(async () => ({ default: (await import("./pages/public/FixedCatalogPage")).FixedCatalogPage }));
 const ServicesPage = lazy(async () => ({ default: (await import("./pages/public/ServicesPage")).ServicesPage }));
 const RolesPage = lazy(async () => ({ default: (await import("./pages/shared/RolesPage")).RolesPage }));
+const ReceiptsPage = lazy(async () => ({ default: (await import("./pages/shared/ReceiptsPage")).ReceiptsPage }));
 const MessagesPage = lazy(async () => ({ default: (await import("./pages/shared/MessagesPage")).MessagesPage }));
 const ProviderActivationPage = lazy(async () => ({ default: (await import("./pages/provider/ProviderActivationPage")).ProviderActivationPage }));
 const ProviderDashboardPage = lazy(async () => ({ default: (await import("./pages/provider/ProviderDashboardPage")).ProviderDashboardPage }));
@@ -183,7 +184,8 @@ export default function App() {
               <Route path="app/demandes" element={<ClientRequestsPage />} />
               <Route path="app/messages" element={<MessagesPage />} />
               <Route path="app/missions" element={<ClientMissionsPage />} />
-              <Route path="app/facturation" element={<Navigate replace to="../missions" />} />
+              <Route path="app/recus" element={<ReceiptsPage />} />
+              <Route path="app/facturation" element={<Navigate replace to="../recus" />} />
               <Route path="app/avis" element={<ClientReviewsPage />} />
               <Route path="app/parametres" element={<ClientSettingsPage />} />
               <Route path="app/notifications" element={<ClientNotificationsPage />} />
@@ -197,6 +199,7 @@ export default function App() {
               <Route path="pro/missions" element={<ProviderMissionsPage />} />
               <Route path="pro/messages" element={<MessagesPage />} />
               <Route path="pro/revenus" element={<Navigate replace to="../abonnement" />} />
+              <Route path="pro/recus" element={<ReceiptsPage />} />
               <Route path="pro/abonnement" element={<ProviderSubscriptionPage />} />
               <Route path="pro/profil" element={<ProviderProfilePage />} />
               <Route path="pro/services" element={<ProviderServicesPage />} />

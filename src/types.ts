@@ -523,3 +523,21 @@ export type ProviderAnalytics = {
   monthly_leads: { month: string; leads: number }[];
   monthly_revenue: { month: string; revenue_cents: number }[];
 };
+
+/** Reçu de paiement Jobizy (commande, forfait ou publication d'une demande). */
+export type ReceiptSummary = {
+  id: string;
+  number: string;
+  kind: "order" | "subscription" | "publication";
+  title: string;
+  request_id: string | null;
+  status: "paid" | "partially_refunded" | "refunded";
+  paid_at: string;
+  total_cents: number;
+  refunded_cents: number;
+  currency: string;
+  payment_method: string | null;
+  stripe_receipt_url: string | null;
+  /** Lien direct temporaire (12 h) vers le PDF. */
+  pdf_url: string;
+};

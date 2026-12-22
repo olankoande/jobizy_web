@@ -36,7 +36,8 @@ export type AppIconName =
   | "close"
   | "alert"
   | "info"
-  | "inbox";
+  | "inbox"
+  | "receipt";
 
 export function AppIcon({
   name,
@@ -83,6 +84,8 @@ export function AppIcon({
       return <svg {...commonProps}><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>;
     case "billing":
       return <svg {...commonProps}><rect x="4" y="5" width="16" height="14" rx="2.5" /><path d="M4 10h16" /><path d="M8 15h3" /></svg>;
+    case "receipt":
+      return <svg {...commonProps}><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" /><path d="M9.5 8h5" /><path d="M9.5 12h5" /></svg>;
     case "reputation":
       return <svg {...commonProps}><path d="m12 3 2.7 5.47 6.03.88-4.36 4.24 1.03 5.98L12 16.9l-5.4 2.67 1.03-5.98L3.27 9.35l6.03-.88L12 3Z" /></svg>;
     case "spark":

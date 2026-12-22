@@ -289,7 +289,7 @@ const NOTIFICATION_TITLES: Record<string, [fr: string, en: string]> = {
   payout_sent: ["Versement envoyé", "Payout sent"],
   payouts_enabled: ["Versements activés", "Payouts enabled"],
   payouts_restricted: ["Versements suspendus", "Payouts paused"],
-  invoice_available: ["Facture disponible", "Invoice available"],
+  invoice_available: ["Reçu disponible", "Receipt available"],
   request_publication_payment_succeeded: ["Paiement de publication reçu", "Posting payment received"],
   request_publication_payment_failed: ["Paiement de publication refusé", "Posting payment failed"],
   reminder_unread_quote_48h: ["Des offres vous attendent", "Quotes are waiting for you"],

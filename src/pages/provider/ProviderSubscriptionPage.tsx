@@ -1,6 +1,6 @@
 import { uiLocale } from "../../lib/locale";
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useApp } from "../../app/AppProvider";
 import { AppIcon } from "../../app/AppIcon";
 import { EmptyState, PageHeader, SectionIntro } from "../shared/Shared";
@@ -69,7 +69,7 @@ export function ProviderSubscriptionPage() {
   return (
     <section className="stack stack-xl">
       {checkout === "success" ? (
-        <div className="notice notice-success" role="status"><AppIcon className="notice-icon" name="check" /><span>{en ? "Payment received. Your plan is being activated." : "Paiement reçu. Votre forfait est en cours d'activation."}</span></div>
+        <div className="notice notice-success" role="status"><AppIcon className="notice-icon" name="check" /><span>{en ? "Payment received. Your plan is being activated and your receipt is on its way by email." : "Paiement reçu. Votre forfait est en cours d'activation et votre reçu arrive par courriel."}</span></div>
       ) : checkout === "cancelled" || checkout === "cancel" ? (
         <div className="notice" role="status"><AppIcon className="notice-icon" name="info" /><span>{en ? "Payment cancelled. Your current plan is unchanged." : "Paiement annulé. Votre forfait actuel n'a pas changé."}</span></div>
       ) : null}
@@ -189,6 +189,10 @@ export function ProviderSubscriptionPage() {
               ) : null}
             </article>
           )}
+
+          <div className="cta-row">
+            <Link className="ghost-button" to={`/${locale}/pro/recus`}><AppIcon className="button-icon" name="receipt" />{en ? "View my receipts" : "Voir mes reçus"}</Link>
+          </div>
 
           {history.length > 0 ? (
             <div className="stack">
